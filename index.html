@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vortcy para Discord</title>
+<meta name="claude:search" content="Página de venda do Vortcy, um bot de Discord que monta o servidor inteiro, cria a loja com PIX, os tickets, os logs e a arte. O visitante toca nos canais de um servidor de exemplo, troca a arte dos banners e adiciona o bot. Visual escuro em carmim e lilás, com um robô 3D. Também chamada de landing page ou site do bot.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="O Vortcy monta seu servidor do Discord, abre sua loja com PIX e cria toda a arte. Você confere a prévia e confirma.">
+<meta property="og:title" content="Vortcy: seu servidor do Discord pronto para vender">
+<meta property="og:description" content="Canais, cargos, loja com PIX, tickets e toda a arte. Você confere a prévia e confirma.">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anton&family=Figtree:wght@400;600;800&family=Pirata+One&display=swap">
+<style>
+/* Marca: vinho quase preto de base, carmim de apoio, lilás para o que se toca. Uma paleta só nos dois temas. */
+:root{color-scheme:dark;--bg:#16050b;--bg2:#220811;--red:#a5123d;--lil:#cbbdff;--ink:#fbf3f6;--soft:#d9bcc7;--line:#4b1a2a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font:400 clamp(34px,8.6vw,52px)/1.08 Anton,Impact,sans-serif;margin:0;text-wrap:balance}
+h3{font-size:20px;line-height:1.25;margin:0 0 6px;font-weight:800}
+p{margin:0;max-width:62ch}a{color:inherit}img{display:block;max-width:100%}
+.band{padding:clamp(52px,8vw,96px) max(5vw,18px)}.in{max-width:1160px;margin:auto}
+.lead{color:var(--soft);font-size:18px;margin-top:14px}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:12px 24px;border:0;border-radius:12px;background:var(--lil);color:#1c0a2e;font:800 17px/1.2 Figtree,system-ui,sans-serif;text-decoration:none;cursor:pointer}
+.btn:hover{background:#fff}.btn.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--lil)}.btn.alt:hover{background:#cbbdff26}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}html{scroll-behavior:smooth;scroll-padding-top:76px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:#16050bf2;border-bottom:1px solid var(--line)}
+.top .in{display:flex;align-items:center;gap:22px;padding:10px max(5vw,18px);max-width:1320px}
+.name{font:400 32px/1 "Pirata One",Anton,serif;text-decoration:none;margin-right:auto}
+.top nav{display:flex;gap:22px}.top nav a{text-decoration:none;color:var(--soft);font-weight:600;padding:10px 0}.top nav a:hover{color:#fff}
+.top .btn{min-height:44px;padding:8px 18px;font-size:16px}
+@media(max-width:760px){.top nav{display:none}}
+.hero{position:relative;overflow:hidden;background:#12030a}
+.hero .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);min-height:min(720px,86vh);max-width:1320px}
+.hero .say{position:relative;z-index:1;align-self:center;padding:56px 0 56px max(5vw,18px)}
+.hero .art{position:relative}.hero .art img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 60%;-webkit-mask:linear-gradient(90deg,#0000,#000 30%);mask:linear-gradient(90deg,#0000,#000 30%)}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:26px}
+.hero small{display:block;margin-top:16px;color:var(--soft);font-size:15px}
+@media(max-width:760px){.hero .in{display:block;min-height:0}.hero .say{padding:38px 18px 0}.hero .art{height:86vw;margin-top:8px}.hero .art img{-webkit-mask:linear-gradient(#0000,#000 26%);mask:linear-gradient(#0000,#000 26%);object-position:50% 45%}.go .btn{width:100%}}
+</style>
+<header class="top"><div class="in">
+  <a class="name" href="#inicio">Vortcy</a>
+  <nav aria-label="Seções"><a href="#exemplo">Exemplo</a><a href="#loja">Loja</a><a href="#recursos">Recursos</a><a href="#planos">Preço</a><a href="#duvidas">Dúvidas</a></nav>
+  <a class="btn" data-add href="#planos">Adicionar</a>
+</div></header>
+
+<main>
+<section class="hero" id="inicio"><div class="in">
+  <div class="say">
+    <h1>Seu servidor do Discord pronto para vender</h1>
+    <p class="lead">Você conta como quer. O Vortcy cria os canais, os cargos, a loja com PIX, os tickets e toda a arte. Nada muda antes de você ver a prévia e confirmar.</p>
+    <div class="go"><a class="btn" data-add href="#planos">Adicionar ao Discord</a><a class="btn alt" href="#exemplo">Ver um servidor pronto</a></div>
+    <small>Comandos e respostas em português.</small>
+  </div>
+  <div class="art"><img src="img/cartaz.webp" width="1500" height="1250" alt="Robô do Vortcy acenando em cima de um pódio iluminado" fetchpriority="high"></div>
+</div></section>
+
+<style>
+.demo{background:var(--bg2)}
+.win{margin-top:30px;border-radius:16px;overflow:hidden;background:#1a1014;border:1px solid var(--line);display:grid;grid-template-columns:250px minmax(0,1fr)}
+.side{background:#130a0e;padding:16px 10px;display:flex;flex-direction:column;gap:2px}
+.srv{display:flex;align-items:center;gap:10px;font-weight:800;padding:4px 8px 12px}.srv img{width:40px;height:40px;border-radius:12px}
+.cat{color:#b795a2;font-size:14px;font-weight:600;padding:12px 8px 4px}
+.ch{all:unset;box-sizing:border-box;cursor:pointer;padding:9px 10px;border-radius:8px;color:#d3b8c2;font-weight:600;font-size:16px;white-space:nowrap}
+.ch:hover{background:#ffffff12}.ch[aria-pressed=true]{background:var(--red);color:#fff}.ch:focus-visible{outline:3px solid #fff;outline-offset:-3px}
+.view{padding:20px;display:flex;flex-direction:column;gap:14px}
+.view>header{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;justify-content:space-between}.view>header b{font-size:18px}
+.card{max-width:640px;background:#24161c;border-radius:12px;border-left:5px solid var(--c,var(--lil));padding:16px;display:grid;gap:14px}
+.card img{width:100%;height:auto;aspect-ratio:960/368;border-radius:8px;background:#0006}
+.card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}.card li{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #ffffff17;padding-bottom:8px}.card li span:last-child{font-weight:800;white-space:nowrap}
+.fake{background:#130a0e;border:1px solid #ffffff24;border-radius:8px;padding:12px 14px;color:#cbb0bb}
+.note{font-size:15px;color:var(--soft);margin-top:14px}
+@media(max-width:760px){.win{grid-template-columns:minmax(0,1fr);margin-inline:-6px}.side{flex-direction:row;overflow-x:auto;padding:10px;gap:6px;align-items:center}.srv{padding:0 6px 0 0;flex:none}.srv span,.cat{display:none}.ch{flex:none;background:#ffffff0d;padding:11px 14px}.view{padding:14px}.view .btn{width:100%}}
+</style>
+<section class="band demo" id="exemplo"><div class="in">
+  <h2>Toque nos canais e veja o que ele monta</h2>
+  <p class="lead">Uma loja nasce com pelo menos 10 canais de produto. Cada um vem com painel, banner próprio e 3 produtos para você conferir.</p>
+  <div class="win">
+    <div class="side" id="canais" role="group" aria-label="Canais do servidor de exemplo"></div>
+    <div class="view" id="tela" aria-live="polite"></div>
+  </div>
+  <p class="note">Servidor, produtos e preços são de exemplo. As artes saíram do próprio Vortcy.</p>
+</div></section>
+
+<style>
+.buy{background:var(--lil);color:#1c0a2e}.buy .lead{color:#3d2560}
+.flow{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:36px}
+.flow img{height:190px;width:auto;margin-bottom:16px}.flow p{color:#33204f}
+.facts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin:40px 0 0;padding:0;list-style:none;border-top:2px solid #1c0a2e}.facts li{padding:16px 0;border-bottom:1px solid #1c0a2e55}
+@media(max-width:760px){.flow{grid-template-columns:minmax(0,1fr);gap:30px}.flow div{display:grid;grid-template-columns:104px minmax(0,1fr);column-gap:18px;align-items:center}.flow img{height:auto;width:104px;margin:0;grid-row:span 2}.flow h3{align-self:end}.flow p{align-self:start}.facts{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band buy" id="loja"><div class="in">
+  <h2>O cliente paga no PIX e recebe no privado</h2>
+  <p class="lead">O dinheiro cai na sua conta do Mercado Pago. O Vortcy só confere o pagamento e entrega.</p>
+  <div class="flow">
+    <div><img src="img/sacola.webp" alt="" loading="lazy"><h3>Escolhe no painel</h3><p>O menu mostra só o que está à venda e tem estoque.</p></div>
+    <div><img src="img/celular.webp" alt="" loading="lazy"><h3>Paga com PIX</h3><p>Recebe o QR Code e o copia e cola, válidos por 30 minutos.</p></div>
+    <div><img src="img/balao.webp" alt="" loading="lazy"><h3>Recebe na hora</h3><p>A entrega vai para o privado e fica guardada em /compras.</p></div>
+  </div>
+  <ul class="facts">
+    <li><b>Estoque reservado.</b> O item sai do estoque quando o pedido é criado, então duas pessoas não compram o mesmo.</li>
+    <li><b>Pagamento conferido.</b> Só entrega se o valor e o pedido baterem com o PIX aprovado.</li>
+    <li><b>Dados cifrados.</b> O estoque e o acesso ao Mercado Pago ficam guardados com criptografia.</li>
+    <li><b>Sem Mercado Pago?</b> Use sua chave PIX e aprove cada pedido com um comando.</li>
+  </ul>
+</div></section>
+
+<style>
+.rec .rows{margin-top:34px;border-top:1px solid var(--line)}
+.r{display:grid;grid-template-columns:120px minmax(0,1fr) minmax(0,1.5fr);gap:12px 34px;align-items:center;padding:24px 0;border-bottom:1px solid var(--line)}
+.r img{height:104px;width:auto;margin:auto}.r h3{font:400 clamp(24px,5.6vw,30px)/1.15 Anton,Impact,sans-serif;margin:0}.r p{color:var(--soft)}
+@media(max-width:760px){.r{grid-template-columns:84px minmax(0,1fr);gap:8px 18px}.r img{height:auto;width:84px}.r p{grid-column:1/-1}}
+</style>
+<section class="band rec" id="recursos"><div class="in">
+  <h2>O resto do servidor também vem pronto</h2>
+  <div class="rows">
+    <div class="r"><img src="img/pincel.webp" alt="" loading="lazy"><h3>Arte para tudo</h3><p>Logo, logo animada, capa e o banner de cada painel, com as cores do seu nicho. Não gostou? Gere de novo ou volte para a anterior com um botão.</p></div>
+    <div class="r"><img src="img/balao.webp" alt="" loading="lazy"><h3>Tickets e avaliações</h3><p>O cliente abre o ticket pelo motivo. Uma IA percebe reclamações no canal de avaliações, chama a pessoa para o ticket e a equipe resolve. Avaliação confirmada volta para o canal.</p></div>
+    <div class="r"><img src="img/escudo.webp" alt="" loading="lazy"><h3>Segurança e logs</h3><p>Proteção contra spam, links, contas novas e entrada em massa. São 11 canais de log: entradas, convites, mensagens, moderação, cargos, compras e mais.</p></div>
+    <div class="r"><img src="img/celular.webp" alt="" loading="lazy"><h3>Um painel para o dono</h3><p>Preço, estoque, PIX, regras e arte por botões, direto do celular. E se não gostar do que foi montado, /desfazer remove o que o bot criou.</p></div>
+  </div>
+</div></section>
+
+<style>
+.price{background:var(--red) url(img/fios.webp) center/cover;background-blend-mode:multiply}
+.price .in{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:44px;align-items:center}
+.price .lead{color:#ffdbe6}
+.tick{background:var(--ink);color:#2a0713;border-radius:18px;padding:28px}
+.tick .val{font:400 clamp(38px,10vw,56px)/1.05 Anton,Impact,sans-serif;margin:4px 0 14px}.tick .per{color:#6b3547}
+.tick ul{margin:20px 0;padding:18px 0 0;border-top:2px dashed #2a071340;list-style:none;display:grid;gap:9px}
+.tick li{padding-left:28px;position:relative}.tick li::before{content:"";position:absolute;left:3px;top:6px;width:14px;height:7px;border:solid var(--red);border-width:0 0 3px 3px;transform:rotate(-45deg)}
+.tick .btn{width:100%;background:var(--red);color:#fff}.tick .btn:hover{background:#7d0c2d}
+@media(max-width:760px){.price .in{grid-template-columns:minmax(0,1fr);gap:28px}}
+</style>
+<section class="band price" id="planos"><div class="in">
+  <div><h2>Um plano com tudo dentro</h2><p class="lead">Sem recurso escondido em plano mais caro. Adicione o bot, monte seu servidor e veja se é para você.</p></div>
+  <div class="tick">
+    <h3 id="plano-nome"></h3>
+    <div class="val" id="plano-valor"></div><div class="per" id="plano-obs"></div>
+    <ul>
+      <li>Montagem do servidor com IA e prévia</li><li>Loja com PIX e entrega automática</li><li>Banners, logo, logo animada e capa</li><li>Tickets, regras, avaliações e logs</li><li>Proteção contra spam e invasão</li>
+    </ul>
+    <a class="btn" data-buy href="#planos"></a>
+  </div>
+</div></section>
+
+<style>
+.faq .in{display:grid;grid-template-columns:minmax(0,.7fr) minmax(0,1.3fr);gap:30px 56px;align-items:start}
+.faq dl{margin:0;border-top:1px solid var(--line)}.faq dl div{padding:20px 0;border-bottom:1px solid var(--line)}
+.faq dt{font-weight:800;font-size:19px;line-height:1.3}.faq dd{margin:6px 0 0;color:var(--soft)}
+@media(max-width:760px){.faq .in{grid-template-columns:minmax(0,1fr)}}
+.end{background:#0f0308;border-top:1px solid var(--line);padding:40px max(5vw,18px)}
+.end .in{display:flex;flex-wrap:wrap;gap:18px 30px;align-items:center;justify-content:space-between}
+.end .id{display:flex;gap:16px;align-items:center}.end picture{flex:none}.end .id img{width:72px;height:72px;max-width:none;border-radius:18px}.end p{font-size:15px;color:var(--soft);max-width:46ch}
+</style>
+<section class="band faq" id="duvidas"><div class="in">
+  <h2>Dúvidas comuns</h2>
+  <dl>
+    <div><dt>Preciso saber programar?</dt><dd>Não. Você responde um formulário com nome, nicho e descrição, confere a prévia e confirma.</dd></div>
+    <div><dt>Ele vai apagar meus canais?</dt><dd>Montar o servidor só cria o que falta e muda o nome e o visual, sempre depois da sua confirmação. Seus canais continuam lá.</dd></div>
+    <div><dt>Os produtos já ficam à venda?</dt><dd>Não. Eles nascem como rascunho, com preço sugerido. Só vendem depois que você confere o preço e coloca estoque.</dd></div>
+    <div><dt>Preciso de impulsos no servidor?</dt><dd>Só para dois itens, por regra do Discord: logo animada pede nível 1 e capa pede nível 2. O resto funciona sem impulso.</dd></div>
+    <div><dt>Quais permissões ele pede?</dt><dd>As de gerenciar canais, cargos, servidor e mensagens, além de moderação. Ele não pede a permissão de administrador.</dd></div>
+    <div><dt>A IA apaga avaliação ruim?</dt><dd>Ela tira do canal enquanto a equipe confere, guarda o texto e avisa a pessoa. Confirmada, a avaliação volta. Se houver ticket aberto e ninguém decidir em 3 dias, volta sozinha.</dd></div>
+  </dl>
+</div></section>
+</main>
+
+<footer class="end"><div class="in">
+  <div class="id"><picture><source srcset="img/logo-parada.webp" media="(prefers-reduced-motion:reduce)"><img src="img/logo.webp" width="160" height="160" alt="Logo animada do Vortcy" loading="lazy"></picture>
+  <p><b>Vortcy.</b> Bot independente, sem vínculo com o Discord ou o Mercado Pago.</p></div>
+  <a class="btn" data-add href="#planos">Adicionar ao Discord</a>
+</div></footer>
+
+<script>
+{
+  // Edite aqui: preço, forma de cobrança e link do servidor onde o cliente contrata.
+  const SITE = {
+    adicionar: 'https://discord.com/api/oauth2/authorize?client_id=1585752587347562559&scope=bot+applications.commands&permissions=1099783335095',
+    contratar: '', // convite do seu servidor. Vazio: o botão leva para adicionar o bot
+    plano: { nome: 'Vortcy completo', valor: 'Preço em breve', obs: 'O valor de lançamento ainda será anunciado.' },
+  };
+  const $ = (s) => document.getElementById(s);
+  const link = (a, url) => { a.href = url; a.target = '_blank'; a.rel = 'noopener'; };
+  document.querySelectorAll('[data-add]').forEach((a) => link(a, SITE.adicionar));
+  document.querySelectorAll('[data-buy]').forEach((a) => { link(a, SITE.contratar || SITE.adicionar); a.textContent = SITE.contratar ? 'Contratar no Discord' : 'Adicionar ao Discord'; });
+  $('plano-nome').textContent = SITE.plano.nome; $('plano-valor').textContent = SITE.plano.valor; $('plano-obs').textContent = SITE.plano.obs;
+
+  const LOJA = [
+    ['frutas', '🍇', '#38bdf8 #fbbf24 #5eead4', [['Fruta comum', '4,90'], ['Fruta rara', '14,90'], ['Fruta lendária', '29,90']]],
+    ['contas', '🎮', '#22d3ee #fde047 #f0abfc', [['Conta inicial', '12,90'], ['Conta avançada', '39,90'], ['Conta completa', '89,90']]],
+    ['bots', '🤖', '#c4b5fd #a5f3fc #fde047', [['Bot de tickets', '25,00'], ['Bot de vendas', '49,00'], ['Bot sob medida', '120,00']]],
+    ['vip', '👑', '#eab308 #fcd34d #fbbf24', [['VIP mensal', '9,90'], ['VIP trimestral', '24,90'], ['VIP permanente', '59,90']]],
+    ['espadas', '⚔️', '#e2e8f0 #93c5fd #a5f3fc', [['Espada de treino', '3,90'], ['Espada dupla', '11,90'], ['Espada mítica', '34,90']]],
+    ['design', '🎨', '#67e8f9 #fef08a #f9a8d4', [['Logo', '30,00'], ['Kit de banners', '55,00'], ['Identidade completa', '140,00']]],
+    ['musica', '🎧', '#4ade80 #fda4af #fdba74', [['Batida pronta', '20,00'], ['Mixagem', '45,00'], ['Trilha exclusiva', '110,00']]],
+    ['keys', '🔑', '#7dd3fc #fde68a #c4b5fd', [['Key surpresa', '7,90'], ['Key premium', '27,90'], ['Pacote com 5 keys', '59,90']]],
+  ];
+  const CANAIS = [['Início'], ['regras', '📜'], ['avaliacoes', '⭐'], ['Produtos'], ...LOJA, ['Atendimento'], ['ticket', '🎫']];
+  const NOME = { avaliacoes: 'avaliações', ticket: 'abrir-ticket', musica: 'música' };
+  const nome = (id) => NOME[id] || id;
+  const arte = Object.fromEntries(LOJA.map(([id]) => [id, 0]));
+  const OUTROS = {
+    regras: `<div class="card"><h3>Regras do servidor</h3><ul><li><span><b>Respeito.</b> Sem ofensa, ameaça ou assédio.</span></li><li><span><b>Compras.</b> Compre só pelos painéis da loja.</span></li><li><span><b>Segurança.</b> A equipe nunca pede sua senha.</span></li><li><span><b>Problema com pedido.</b> Abra um ticket com o número.</span></li></ul><p>O embed completo é publicado junto com o canal, com banner e regras do seu nicho.</p></div>`,
+    avaliacoes: `<div class="card"><h3>Avaliações com conferência</h3><ul><li><span>Elogio ou dúvida</span><span>Fica no canal</span></li><li><span>Reclamação</span><span>Vai para o ticket</span></li><li><span>Reclamação confirmada</span><span>Volta ao canal</span></li></ul><p>A pessoa é avisada no privado e o texto fica guardado até a equipe decidir.</p></div>`,
+    ticket: `<div class="card"><h3>Como podemos ajudar?</h3><p>O cliente escolhe o motivo e ganha um canal só dele com a equipe.</p><div class="fake">Compra · Suporte · Avaliação · Parceria</div></div>`,
+  };
+  let atual = 'frutas';
+  $('canais').innerHTML = `<div class="srv"><img src="img/logo-parada.webp" alt=""><span>Sua Loja</span></div>` + CANAIS.map(([id, emoji]) => (emoji
+    ? `<button class="ch" type="button" data-id="${id}">${emoji}・${nome(id)}</button>` : `<div class="cat">${id}</div>`)).join('');
+  const mostra = () => {
+    document.querySelectorAll('.ch').forEach((b) => b.setAttribute('aria-pressed', b.dataset.id === atual));
+    const p = LOJA.find(([id]) => id === atual);
+    if (!p) { $('tela').innerHTML = `<header><b># ${nome(atual)}</b></header>${OUTROS[atual]}`; return; }
+    const n = arte[atual];
+    $('tela').innerHTML = `<header><b># ${nome(atual)}</b><button class="btn alt" type="button" id="outra">Gerar outra arte</button></header>
+      <div class="card" style="--c:${p[2].split(' ')[n]}"><img src="img/${atual}-${n + 1}.webp" width="960" height="368" alt="Banner ${n + 1} de 3 do canal ${nome(atual)}">
+      <ul>${p[3].map(([a, b]) => `<li><span>${a}</span><span>R$ ${b}</span></li>`).join('')}</ul><div class="fake">Escolha um produto</div></div>`;
+    $('outra').onclick = () => { arte[atual] = (n + 1) % 3; mostra(); $('outra').focus({ preventScroll: true }); };
+    new Image().src = `img/${atual}-${(n + 1) % 3 + 1}.webp`;
+  };
+  $('canais').onclick = (e) => { const b = e.target.closest('.ch'); if (b) { atual = b.dataset.id; mostra(); } };
+  mostra();
+}
+</script>
+</body>
+</html>
