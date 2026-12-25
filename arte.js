@@ -100,8 +100,9 @@ export async function banner(alvo, { titulo, nome, p, fonte, motivo, n }) {
   const W = 960, H = 368, r = sorteio(`${titulo} ${n}`), lay = ['cena', 'gigante', 'fatias', 'dupla', 'recorte'][n % 5];
   const [fundo, obj] = await Promise.all([cenario(CENAS[(n * 3 + Math.floor(n / 10)) % CENAS.length], p), objeto(motivo, p), document.fonts.load(`40px "${fonte}"`), document.fonts.load('800 20px Figtree')]);
   const c = tela(W, H), x = c.getContext('2d'), vira = r() < 0.5, lado = (v) => (vira ? W - v : v), t = titulo.toLocaleUpperCase('pt-BR');
-  const cena = (z = 1.1, dx = 0) => { const w = W * z, h = w * 600 / 1280; x.drawImage(fundo, (W - w) / 2 + dx, (H - h) / 2, w, h); };
+  const cena = (z = 1.1, dx = 0) => { const w = W * z, h = w * 600 / 1280; x.drawImage(fundo, (W - w) / 2 + dx, (H - h) / 2, w, h); if (!dx) borda(); };
   const poe = (X, Y, s, ang = 0, borra = 0, op = 1) => { x.save(); x.globalAlpha = op; x.translate(X, Y); x.rotate(ang * Math.PI / 180); if (vira) x.scale(-1, 1); if (borra && 'filter' in x) x.filter = `blur(${borra}px)`; if (!borra) { x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 26; x.shadowOffsetY = 14; } x.drawImage(obj, -s / 2, -s / 2, s, s); x.restore(); };
+  const borda = () => { const b = x.createRadialGradient(W / 2, H / 2, H * 0.6, W / 2, H / 2, W * 0.62); b.addColorStop(0, '#0000'); b.addColorStop(1, '#0009'); x.fillStyle = b; x.fillRect(0, 0, W, H); };
   const veu = (de, ate, o) => { const g = x.createLinearGradient(lado(de), 0, lado(ate), 0), cor = mix(p.night, '#000000', 0.35); g.addColorStop(0, `${cor}00`); g.addColorStop(1, cor); x.globalAlpha = o; x.fillStyle = g; x.fillRect(0, 0, W, H); x.globalAlpha = 1; };
   const faiscas = (X, Y, R, q = 26) => { x.fillStyle = mix(p.glow, '#ffffff', 0.4); for (let i = 0; i < q; i++) { const a = r() * 6.28, d = R * (0.5 + r() * 0.7), s = 1 + r() ** 4 * 5; x.globalAlpha = 0.4 + r() * 0.6; x.beginPath(); x.ellipse(X + Math.cos(a) * d * 1.2, Y + Math.sin(a) * d, s * 1.6, s, a, 0, 6.3); x.fill(); } x.globalAlpha = 1; };
   const texto = (X, area, o = {}) => { const l = quebra(t, fonte, 7), al = o.lado || 'left'; const y = letreiro(x, l, { cx: X, topo: H * 0.1, area, altura: H * (l.length > 1 ? 0.62 : 0.5) + (o.mais || 0), fonte, p, jeito: JEITOS[Math.floor(r() * 4)], lado: al, ...o.extra }); etiqueta(x, p, nome, X, Math.min(H * 0.83, y + H * 0.09), H * 0.115, area, al); };
@@ -120,6 +121,6 @@ export async function banner(alvo, { titulo, nome, p, fonte, motivo, n }) {
     x.save(); if (vira) { x.translate(W, 0); x.scale(-1, 1); } x.shadowColor = '#000'; x.shadowBlur = 30; forma(12); x.fillStyle = p.glow; x.fill(); x.shadowBlur = 0; forma(0); x.clip(); x.fillStyle = p.main; x.fillRect(0, 0, W, H); x.globalAlpha = 0.8; cena(1.3, -W * 0.2); x.restore();
     faiscas(lado(W * 0.22), H / 2, H * 0.5, 18); poe(lado(W * 0.225), H * 0.5, H * 1.05, inc); texto(vira ? W * 0.05 : W * 0.485, W * 0.465);
   }
-  const b = x.createRadialGradient(W / 2, H / 2, H * 0.6, W / 2, H / 2, W * 0.62); b.addColorStop(0, '#0000'); b.addColorStop(1, '#0009'); x.fillStyle = b; x.fillRect(0, 0, W, H);
+
   alvo.width = W; alvo.height = H; alvo.getContext('2d').drawImage(c, 0, 0);
 }
