@@ -1,0 +1,5 @@
+{
+  "buildCommand": "mkdir -p public && cp -r index.html estilo.css site.js arte.js nichos.js img fontes public/",
+  "installCommand": "true",
+  "outputDirectory": "public"
+}

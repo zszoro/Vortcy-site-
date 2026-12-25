@@ -1,8 +1,10 @@
 # Site do Vortcy
 
-Página de venda do Vortcy, bot de Discord.
+O visitante escreve o nome da loja, escolhe o nicho e a cor, e vê um servidor de exemplo ser montado.
 
-- `index.html`: a página inteira. Preço, texto do plano e link para contratar ficam no bloco `SITE`, no fim do arquivo.
-- `img/`: artes geradas pelo próprio bot.
+- `site.js`: comportamento da página. Preço, texto do plano e link para contratar ficam no bloco `SITE`, no começo.
+- `nichos.js`: canais e produtos de exemplo de cada nicho.
+- `arte.js`: desenha o nome e os banners no navegador.
+- `img/obj` e `img/cena`: peças 3D em cinza, coloridas na hora. `img/arte`: banners feitos pelo bot.
 
 A Vercel publica sozinha a cada mudança na branch `main`.
