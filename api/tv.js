@@ -36,8 +36,12 @@ async function program(guild) {
   return { servidor: info.name, canal: hall?.name ?? '', cortes: items };
 }
 
+// Demonstração aberta em qualquer navegador: cortes de exemplo, feitos com a arte do próprio bot.
+const DEMO = [[8, 'Isac'], [9, 'Fred'], [7, 'Bia'], [8, 'Caio', 960, 540]].map(([tempo, por, largura = 540, altura = 960], k) => ({ id: `demo${k + 1}`, tempo, por, em: 0, largura, altura, video: `/tv/demo/${k + 1}.mp4`, capa: `/tv/demo/${k + 1}.webp` }));
+
 export async function GET(request) {
-  const instance = new URL(request.url).searchParams.get('instance') ?? '';
+  const q = new URL(request.url).searchParams, instance = q.get('instance') ?? '';
+  if (q.has('demo')) return json({ servidor: 'seu servidor', canal: 'cortes-prontos', demo: true, agora: Date.now(), cortes: DEMO });
   if (!token()) return json({ erro: 'desligada' }, 503);
   if (!/^[\w-]{8,120}$/.test(instance)) return json({ erro: 'fora' }, 400);
   try {

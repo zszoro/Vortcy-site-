@@ -3,6 +3,7 @@ import { guide, onAir, PAUSE } from './grade.js';
 const $ = (id) => document.getElementById(id), params = new URLSearchParams(location.search), tubo = document.querySelector('.tubo');
 const videos = [$('a'), $('b')], light = $('luz').getContext('2d', { alpha: false });
 let list = [], fresh = null, skew = 0, front = 0, playing = null, solo = null, sound = false, drawn = '', instance = params.get('instance_id') ?? '';
+const demo = params.has('demo');
 const now = () => Date.now() + skew;
 const hour = (t) => new Date(t - skew).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 
@@ -21,7 +22,7 @@ function show(name) {
 }
 
 async function load() {
-  const asked = Date.now(), res = await fetch(`/api/tv?instance=${encodeURIComponent(instance)}`).catch(() => null), data = await res?.json().catch(() => null);
+  const asked = Date.now(), res = await fetch(demo ? '/api/tv?demo=1' : `/api/tv?instance=${encodeURIComponent(instance)}`).catch(() => null), data = await res?.json().catch(() => null);
   if (!data || data.erro) { if (!list.length) show(SAY[data?.erro] ? data.erro : 'erro'); return; }
   skew = data.agora - (asked + Date.now()) / 2; // relógio do computador errado não tira ninguém do ponto
   $('servidor').textContent = `TV do ${data.servidor}`;
@@ -90,7 +91,7 @@ function draw(cut) {
   const rows = guide(list, now(), 6).filter((r) => list[r.index].id !== cut.id), key = `${cut.id} ${Boolean(solo)} ${rows.map((r) => list[r.index].id).join()}`;
   if (key === drawn) return;
   drawn = key;
-  $('estado').textContent = solo ? 'Você está vendo um corte sozinho.' : 'Todo mundo na call está vendo junto.';
+  $('estado').textContent = solo ? 'Você está vendo um corte sozinho.' : demo ? 'Demonstração. Abra em dois aparelhos: os dois passam a mesma cena.' : 'Todo mundo na call está vendo junto.';
   $('voltar').hidden = !solo;
   $('grade').replaceChildren(item(cut, 'Agora', `${Math.round(cut.tempo)} segundos`, true), ...rows.map((r) => item(list[r.index], hour(r.when), `${Math.round(list[r.index].tempo)} segundos`)));
 }
@@ -112,4 +113,4 @@ if (params.has('frame_id')) {
     instance = sdk.instanceId;
   } catch (e) { console.error(e); }
 }
-if (instance) await load(); else show('fora');
+if (instance || demo) await load(); else show('fora');

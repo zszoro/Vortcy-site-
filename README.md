@@ -16,4 +16,5 @@ Atividade do Discord: abre dentro da call e passa os cortes do servidor, com tod
 - `api/tv.js` confere no Discord em qual servidor a atividade está aberta e lista só os cortes de lá. `api/video.js` entrega o vídeo por link assinado, que vence.
 - `tv/grade.js` calcula pelo relógio o que está no ar. Não há banco de dados.
 - Precisa da variável `DISCORD_TOKEN` no projeto da Vercel e, no portal do Discord, da atividade ligada com o mapeamento `/` para `vortcy.vercel.app`.
+- Demonstração sem Discord: `/tv/?demo`. Usa os vídeos de `tv/demo/`, feitos com a arte do bot.
 - Testes: `node --test test/tv.test.js`.

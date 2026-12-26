@@ -74,6 +74,13 @@ test('TV: só os cortes do bot, do canal público daquela call; sem call de verd
   assert.equal((await video.GET(new Request('https://vortcy.vercel.app/api/video?u=x&e=9&s=y'))).status, 403);
 });
 
+test('demonstração: abre sem chave e sem Discord, e não traz corte de ninguém', async (t) => {
+  t.after(() => { process.env.DISCORD_TOKEN = 'segredo-do-teste'; });
+  delete process.env.DISCORD_TOKEN;
+  const body = await (await tv.GET(new Request('https://vortcy.vercel.app/api/tv?demo=1'))).json();
+  assert.ok(body.demo && body.cortes.length === 4 && body.cortes.every((c) => c.video.startsWith('/tv/demo/')));
+});
+
 test('TV: canal de cortes fechado para o público não passa; sem chave, avisa', async (t) => {
   t.after(() => { globalThis.fetch = real; process.env.DISCORD_TOKEN = 'segredo-do-teste'; });
   discord({ instances: { 'i-outra-123': 'g2' }, channels: [{ id: '7', type: 0, name: 'cortes-prontos', permission_overwrites: [{ id: 'g2', deny: '1024' }] }], messages: [cut('b1')] });
