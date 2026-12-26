@@ -4,7 +4,7 @@ import { need, onAir } from '../tv/grade.js';
 import { json, place, signedUser, token, VALID } from './_discord.js';
 import { DEMO, program } from './tv.js';
 
-const HOURS = 6 * 3600, SEEN = 45_000, BEAT = 20_000, WARN = 1500; // aviso antes de trocar, para todos trocarem no mesmo instante
+const HOURS = 6 * 3600, SEEN = 45_000, BEAT = 20_000, WARN = 2000; // aviso antes de trocar, para todos trocarem no mesmo instante
 const store = () => getCache({ namespace: 'vortcy-tv' });
 // Um pedido por vez em cada call, para um voto não apagar o outro.
 const lines = new Map();

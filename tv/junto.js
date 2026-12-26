@@ -154,7 +154,9 @@ setInterval(() => { const v = videos[front]; if (v.readyState > 1 && !document.h
 setInterval(tick, 200);
 setInterval(load, 5 * 60_000);
 // Tela escondida não gasta internet. Ao voltar, já pega o ponto certo.
-setInterval(() => { if (!document.hidden && (instance || demo)) sync(); }, 3000);
+// Com mais gente, confere rápido: a troca precisa chegar a todos antes da hora marcada.
+let beat = 0;
+setInterval(() => { if (!document.hidden && (instance || demo) && ++beat % (air?.pessoas > 1 ? 1 : 3) === 0) sync(); }, 1400);
 document.addEventListener('visibilitychange', () => { if (!document.hidden && (instance || demo)) sync(); });
 addEventListener('pagehide', () => navigator.sendBeacon('/api/votos', JSON.stringify({ acao: 'sair', instance, eu: me, demo })));
 $('mais').onclick = () => cast(1);

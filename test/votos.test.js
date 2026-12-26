@@ -32,7 +32,7 @@ test('voto: conta só quem está assistindo, troca de lado, e a maioria passa ou
   assert.deepEqual([s.id, count(s, ['x', 'y', 'z'])], ['a', { mais: 1, menos: 0 }]);
   s = vote(s, 'x', -1, ['x', 'y', 'z'], 200);
   s = vote(s, 'y', -1, ['x', 'y', 'z'], 300);
-  assert.deepEqual([s.id, s.desde, s.votos], ['c', 1800, {}]); // antes do primeiro vem o último
+  assert.deepEqual([s.id, s.desde, s.votos], ['c', 2300, {}]); // antes do primeiro vem o último
   s = vote(s, 'x', 1, ['x'], 5000);
   assert.equal(s.id, 'a');
 });
