@@ -14,6 +14,35 @@ function turn(id, work) {
   return mine;
 }
 
+// A memória do Vercel às vezes devolve, por menos de um segundo, o valor anterior. Por isso cada gravação tem número,
+// vale sempre o maior, e o que este processo já viu nunca volta atrás.
+const known = new Map(), crowds = new Map();
+const tidy = (map) => { if (map.size > 500) map.delete(map.keys().next().value); };
+export const newest = (list) => list.filter(Boolean).reduce((a, b) => (!a || b.v > a.v || (b.v === a.v && b.desde > a.desde) ? b : a), null);
+async function recall(room, times = 1) {
+  const best = newest([known.get(room), ...await Promise.all(Array.from({ length: times }, () => store().get(`no-ar:${room}`)))]);
+  if (best) { known.delete(room); known.set(room, best); tidy(known); }
+  return best;
+}
+async function save(room, state, old) {
+  const next = { ...state, v: (old?.v ?? 0) + 1 };
+  known.set(room, next);
+  await store().set(`no-ar:${room}`, next, { ttl: HOURS });
+  return next;
+}
+// Quem está assistindo: pessoa -> hora em que deu sinal. Negativo: saiu.
+export function merge(...all) { const out = {}; for (const x of all) for (const [k, t] of Object.entries(x ?? {})) if (!(Math.abs(out[k] ?? 0) >= Math.abs(t))) out[k] = t; return out; }
+async function crowd(room, who, leaving, now) {
+  const all = merge(crowds.get(room), await store().get(`gente:${room}`)), had = all[who];
+  for (const [k, t] of Object.entries(all)) if (now - Math.abs(t) > SEEN) delete all[k];
+  const write = leaving ? had > 0 : !(had > 0) || now - had > BEAT;
+  if (write) all[who] = leaving ? -now : now;
+  crowds.set(room, all);
+  tidy(crowds);
+  if (write) await store().set(`gente:${room}`, all, { ttl: 300 });
+  return Object.fromEntries(Object.entries(all).filter(([, t]) => t > 0));
+}
+
 // O que está no ar. list: [{ id, tempo }] de agora.
 export function follow(old, list, now) {
   if (!list.length) return null;
@@ -53,16 +82,18 @@ async function handle(request, { instance, eu, acao, rodada, voto, demo }) {
   }
   if (!who) return json({ erro: 'fora' }, 400);
   return turn(room, async () => {
-    const c = store(), now = Date.now(), [old, faces] = await Promise.all([c.get(`no-ar:${room}`), c.get(`gente:${room}`)]);
-    const seen = Object.fromEntries(Object.entries(faces ?? {}).filter(([, t]) => now - t < SEEN)), before = seen[who];
-    if (acao === 'sair') { if (before) { delete seen[who]; await c.set(`gente:${room}`, seen, { ttl: 300 }); } return json({ ok: true }); }
-    if (!before || now - before > BEAT) { seen[who] = now; await c.set(`gente:${room}`, seen, { ttl: 300 }); }
+    const now = Date.now(), seen = await crowd(room, who, acao === 'sair', now);
+    if (acao === 'sair') return json({ ok: true });
     const people = Object.keys(seen);
-    let state = follow(old, cuts, now);
+    let state = await recall(room);
+    // Vai gravar? Confere antes com a leitura reforçada, para não partir de um estado velho.
+    if (acao || follow(state, cuts, now) !== state) state = await recall(room, 4);
+    const old = state;
+    state = follow(state, cuts, now);
     if (!state) return json({ agora: now, vazia: true });
     // Voto para um corte que já saiu não conta no seguinte.
-    if (acao === 'votar' && rodada === state.desde && [1, -1, 0].includes(voto)) state = vote(state, who, voto, people, now);
-    if (state !== old) await c.set(`no-ar:${room}`, state, { ttl: HOURS });
+    if (acao === 'votar' && rodada === state.desde && [1, -1, 0].includes(voto) && (state.votos[who] ?? 0) !== voto) state = vote(state, who, voto, people, now);
+    if (state !== old) state = await save(room, state, old);
     return json({ agora: now, id: state.id, desde: state.desde, ordem: state.lista.map((x) => x.id), pessoas: people.length, precisa: need(people.length), votos: count(state, people), meu: state.votos[who] ?? 0 });
   });
 }

@@ -6,7 +6,7 @@ import { guide, need, onAir, PAUSE } from '../tv/grade.js';
 
 process.env.DISCORD_TOKEN = 'segredo-do-teste';
 const { APP } = await import('../api/_discord.js');
-const { count, follow, GET, POST, vote } = await import('../api/votos.js');
+const { count, follow, GET, merge, newest, POST, vote } = await import('../api/votos.js');
 const L = [{ id: 'a', tempo: 10 }, { id: 'b', tempo: 20 }, { id: 'c', tempo: 5 }];
 
 test('maioria: 1 decide sozinho, 2 precisam dos dois, 3 de 2, 4 de 3, 10 de 6', () => {
@@ -92,4 +92,29 @@ test('com assinatura: um voto por conta, mesmo em dois aparelhos; assinatura fal
   assert.equal((await cast(at, 'aparelho-b', { rodada: now.desde, voto: 1 }, headers('222', { guild: '9' }))).status, 403);
   r = await cast(at, 'aparelho-b', { rodada: now.desde, voto: 1 }, headers('222'));
   assert.equal(r.id, 'v2');
+});
+
+test('leitura velha não desfaz: vale a gravação de maior número, e quem saiu não volta', () => {
+  const old = { v: 3, id: 'a', desde: 10 }, now = { v: 4, id: 'b', desde: 20 };
+  assert.equal(newest([old, null, now, old]), now);
+  assert.equal(newest([null, undefined]), null);
+  assert.deepEqual(merge({ x: 100, y: -200 }, { x: 90, y: 150, z: 50 }), { x: 100, y: -200, z: 50 });
+});
+
+test('memória que falha: 1 em cada 4 leituras vem atrasada e nenhum voto se perde', async () => {
+  const saved = new Map(), past = new Map();
+  let n = 0;
+  globalThis[Symbol.for('@vercel/request-context')] = { get: () => ({ cache: { get: async (k) => structuredClone((++n % 4 === 0 ? past.get(k) : saved.get(k)) ?? saved.get(k)), set: async (k, v) => { past.set(k, saved.get(k)); saved.set(k, structuredClone(v)); }, delete: async () => {}, expireTag: async () => {} } }) };
+  try {
+    const at = 'i-boa-memoria', ids = ['pessoa-um-1', 'pessoa-dois', 'pessoa-tres'];
+    for (const x of ids) await see(at, x);
+    for (let k = 0, order = ['v1', 'v2', 'v3', 'v1', 'v2']; k < 4; k++) {
+      const s = await see(at, ids[0]);
+      assert.deepEqual([s.id, s.pessoas], [order[k], 3]);
+      await cast(at, ids[k % 3], { rodada: s.desde, voto: 1 });
+      const r = await cast(at, ids[(k + 1) % 3], { rodada: s.desde, voto: 1 });
+      assert.equal(r.id, order[k + 1]);
+    }
+    assert.ok(saved.size && n > 20);
+  } finally { delete globalThis[Symbol.for('@vercel/request-context')]; }
 });
