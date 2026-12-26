@@ -1,0 +1,49 @@
+@font-face{font-family:Anton;src:url(/fontes/Anton.woff2);font-display:swap}
+@font-face{font-family:Figtree;src:url(/fontes/Figtree.woff2);font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--noite:#16050b;--vinho:#b3123f;--lilas:#cbbdff;--borda:max(16px,env(safe-area-inset-left))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noite);color:#fff;font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,p,ol{margin:0;padding:0}
+h1{font:400 clamp(24px,3.4vw,46px)/1.08 Anton,Impact,sans-serif;text-wrap:balance;overflow-wrap:anywhere}
+[hidden]{display:none!important}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #fff;outline-offset:3px}
+button{min-height:44px;padding:8px 18px;border:0;border-radius:8px;background:var(--lilas);color:#120610;font-weight:800;cursor:pointer}
+button:hover{background:#fff}button:active{transform:translateY(2px)}
+/* A sala pega a cor do corte que está passando */
+#luz{position:fixed;inset:-12%;width:124%;height:124%;filter:blur(70px) saturate(1.5);opacity:.62}
+main{position:relative;height:100%;display:grid;grid-template-columns:auto minmax(230px,360px);justify-content:center;gap:clamp(18px,4vw,64px);padding:clamp(12px,3vh,34px) var(--borda)}
+.tubo{position:relative;height:100%;aspect-ratio:9/16;max-width:62vw;border-radius:14px;overflow:hidden;background:#000;box-shadow:0 0 0 5px #0b0306,0 24px 70px #000b}
+.tubo.deitado{aspect-ratio:16/9;height:auto;align-self:center;width:62vw}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;opacity:0}
+video.no-ar{opacity:1}
+.linha{position:absolute;inset:auto 0 0;height:4px;background:#fff3}
+.linha i{display:block;height:100%;width:100%;background:var(--lilas);transform-origin:left;transform:scaleX(0)}
+#som{position:absolute;left:50%;bottom:22px;translate:-50%;white-space:nowrap;box-shadow:0 8px 30px #000a}
+aside{display:flex;flex-direction:column;gap:16px;align-self:center;max-height:100%}
+#estado{margin-top:6px;color:#ffffffd0}
+#grade{list-style:none;display:grid;gap:4px;overflow-y:auto;scrollbar-width:thin}
+#grade button{display:grid;grid-template-columns:66px 38px 1fr;align-items:center;gap:12px;width:100%;padding:6px 10px 6px 0;background:none;color:#fff;font-weight:500;text-align:left}
+#grade button:hover{background:#ffffff1c}
+#grade .hora{font-variant-numeric:tabular-nums;font-weight:800;text-align:right}
+#grade img,#grade .capa{width:38px;height:56px;object-fit:cover;border-radius:4px;background:var(--vinho)}
+#grade small{display:block;color:#ffffffb8;font-size:14px}
+#grade .agora .hora{color:var(--lilas)}
+.volume{display:flex;align-items:center;gap:12px}
+.volume input{flex:1;min-height:32px;accent-color:var(--lilas)}
+.aviso{display:none;position:absolute;inset:0;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.aviso p{max-width:44ch;color:#ffffffd8}
+body:not([data-tela=no-ar]) :is(.tubo,aside){display:none}
+body:not([data-tela=no-ar]) #luz{display:none}
+body:not([data-tela=no-ar]) .aviso{display:grid}
+@media (max-width:640px),(max-aspect-ratio:4/5){
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:14px;padding-block:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom))}
+  .tubo{max-width:100%}.tubo.deitado{width:100%}
+  aside{width:100%;gap:8px}
+  h1{font-size:24px}
+  #grade{grid-auto-flow:column;grid-auto-columns:minmax(200px,64vw);overflow:auto hidden}
+}
+/* Janelinha do Discord: só o vídeo */
+@media (max-height:300px),(max-width:260px){main{display:block;padding:0}.tubo,.tubo.deitado{width:100%;height:100%;max-width:none;aspect-ratio:auto;border-radius:0}aside,#som{display:none}}
+@media (prefers-reduced-motion:reduce){button:active{transform:none}}

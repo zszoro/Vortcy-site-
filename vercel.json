@@ -1,5 +1,9 @@
 {
-  "buildCommand": "mkdir -p public && cp -r index.html estilo.css site.js arte.js nichos.js img fontes public/",
+  "buildCommand": "mkdir -p public && cp -r index.html estilo.css site.js arte.js nichos.js img fontes tv public/",
   "installCommand": "true",
-  "outputDirectory": "public"
+  "outputDirectory": "public",
+  "redirects": [
+    { "source": "/", "has": [{ "type": "query", "key": "frame_id" }], "destination": "/tv/index.html", "permanent": false }
+  ],
+  "functions": { "api/*.js": { "maxDuration": 60 } }
 }
