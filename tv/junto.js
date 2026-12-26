@@ -10,7 +10,7 @@ const hour = (t) => new Date(t - skew).toLocaleTimeString('pt-BR', { hour: '2-di
 const SAY = {
   abrindo: ['Ligando a TV', ''],
   vazia: ['Ainda não tem corte para passar', 'Mande um vídeo no canal de cortes. Assim que o corte sair, ele entra na TV sozinho.'],
-  fora: ['Abra a TV pelo Discord', 'Entre em uma call do servidor e toque em "TV dos cortes na call".'],
+  fora: ['Abra a TV pelo Discord', 'Entre em uma call do servidor e toque em "Feed de cortes na call".'],
   desligada: ['A TV ainda não foi ligada', 'Falta o dono do bot terminar a configuração do site.'],
   erro: ['A TV perdeu o sinal', 'O Discord não respondeu. Eu continuo tentando sozinho.'],
 };
@@ -113,4 +113,5 @@ if (params.has('frame_id')) {
     instance = sdk.instanceId;
   } catch (e) { console.error(e); }
 }
+$('feed').href = `/tv/index.html?${demo ? 'demo' : `instance_id=${encodeURIComponent(instance)}`}`;
 if (instance || demo) await load(); else show('fora');

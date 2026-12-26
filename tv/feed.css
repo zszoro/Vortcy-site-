@@ -1,0 +1,63 @@
+@font-face{font-family:Anton;src:url(/fontes/Anton.woff2);font-display:swap}
+@font-face{font-family:Figtree;src:url(/fontes/Figtree.woff2);font-weight:300 900;font-display:swap}
+:root{color-scheme:dark;--noite:#16050b;--vinho:#b3123f;--lilas:#cbbdff;--topo:max(12px,env(safe-area-inset-top));--pe:max(18px,env(safe-area-inset-bottom))}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--noite);color:#fff;font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
+h1,h2,p{margin:0}
+h1,h2{font:400 clamp(24px,4vw,40px)/1.1 Anton,Impact,sans-serif;text-wrap:balance}
+[hidden]{display:none!important}
+button,a{font:inherit;color:inherit}
+button{border:0;background:none;padding:0;cursor:pointer}
+:focus-visible{outline:3px solid #fff;outline-offset:3px;border-radius:6px}
+#fila:focus-visible{outline:0}
+nav{position:fixed;z-index:3;inset:0 0 auto;padding:var(--topo) 8px 26px;background:linear-gradient(#0009,#0000);display:flex;justify-content:center;gap:clamp(16px,4vw,30px);pointer-events:none;text-shadow:0 1px 8px #000c}
+nav>*{pointer-events:auto;min-height:44px;display:grid;place-items:center;font-weight:700;color:#ffffffc4;text-decoration:none;box-shadow:inset 0 0 0 transparent}
+nav [aria-pressed=true]{color:#fff;box-shadow:inset 0 -3px var(--lilas)}
+nav>:hover{color:#fff}
+#fila{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#fila::-webkit-scrollbar{display:none}
+.corte{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;overflow:hidden}
+/* A capa borrada enche a tela e dá a cor de cada corte */
+.fundo{position:absolute;inset:-8%;width:116%;height:116%;object-fit:cover;filter:blur(44px) saturate(1.4);opacity:.55}
+.quadro{position:relative;height:100%;max-width:100%;aspect-ratio:9/16;display:grid}
+.deitado .quadro{height:auto;width:min(100%,calc(78vh*16/9));aspect-ratio:16/9}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;grid-area:1/1;background:#0000;cursor:pointer}
+.parado{position:relative;grid-area:1/1;place-self:center;font:400 40px/1 Anton,Impact,sans-serif;opacity:0;pointer-events:none;text-shadow:0 2px 18px #000}
+.corte.pausado .parado{opacity:1}
+.base{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:end;gap:14px;padding:70px 14px var(--pe);background:linear-gradient(#0000,#000a);pointer-events:none}
+.base>*{pointer-events:auto}
+.casa{flex:1;display:flex;align-items:center;gap:10px;font-weight:800;overflow-wrap:anywhere}
+.casa small{display:block;font-weight:500;font-size:14px;color:#ffffffd0}
+.icone{flex:none;width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--vinho);display:grid;place-items:center;font-weight:800}
+.lado{display:grid;gap:14px;justify-items:center}
+.lado button{min-width:48px;min-height:48px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
+.lado svg{width:32px;height:32px;fill:#fff;filter:drop-shadow(0 1px 5px #000a)}
+.lado .curtir[aria-pressed=true] svg{fill:#ff4d6d}
+.lado button:active svg{transform:scale(.86)}
+.linha{position:absolute;inset:auto 0 0;height:3px;background:#fff3}
+.linha i{display:block;height:100%;background:var(--lilas);transform-origin:left;transform:scaleX(0)}
+.estouro{position:absolute;width:96px;height:96px;margin:-48px;fill:#ff4d6d;pointer-events:none;animation:estouro .7s ease-out forwards}
+@keyframes estouro{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
+#som,.aviso button,dialog button{min-height:44px;padding:8px 18px;border-radius:8px;background:var(--lilas);color:#120610;font-weight:800}
+#som{position:fixed;z-index:3;left:50%;translate:-50%;top:calc(var(--topo) + 56px);box-shadow:0 8px 30px #000a}
+#som:hover,.aviso button:hover{background:#fff}
+.aviso{display:none;position:fixed;inset:0;place-content:center;justify-items:center;gap:12px;padding:80px 24px 24px;text-align:center}
+.aviso p{max-width:44ch;color:#ffffffd8}
+body:not([data-tela=no-ar]) .aviso{display:grid}
+body:not([data-tela=no-ar]) :is(#fila,#som){display:none}
+body:is([data-tela=fora],[data-tela=desligada],[data-tela=abrindo]) nav{display:none}
+dialog{max-width:min(420px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:#2a0c17;color:#fff}
+dialog::backdrop{background:#000a}
+dialog h2{font-size:26px;margin-bottom:8px}
+dialog form{display:flex;gap:10px;margin-top:20px}
+dialog button:not(.forte){background:#ffffff24;color:#fff}
+/* Tela larga: os botões ficam ao lado do vídeo, e não por cima */
+@media (min-aspect-ratio:1/1) and (min-width:700px){
+  .base{left:50%;right:auto;translate:-50%;width:min(100%,calc(100vh*9/16))}
+  .deitado .base{width:min(100%,calc(78vh*16/9));background:none}
+  .corte:not(.deitado) .lado{position:absolute;left:calc(100% + 14px);bottom:var(--pe)}
+}
+/* Janelinha do Discord: só o vídeo */
+@media (max-height:300px),(max-width:260px){nav,#som,.base{display:none}.quadro,.deitado .quadro{width:100%;height:100%;aspect-ratio:auto}}
+@media (prefers-reduced-motion:reduce){.estouro{animation-duration:.01s}.lado button:active svg{transform:none}}
