@@ -1,5 +1,5 @@
 // Conversa com o Discord pelo token do bot, que fica só nas variáveis do Vercel.
-import { createHmac, timingSafeEqual } from 'node:crypto';
+import { createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypto';
 
 export const APP = '1585752587347562559';
 const API = 'https://discord.com/api/v10', HOUR = 3_600_000;
@@ -47,4 +47,19 @@ export function unpack(q, now = Date.now()) {
   if (s.length !== good.length || !timingSafeEqual(s, good) || !(Number(e) > now)) return null;
   const url = new URL(Buffer.from(u, 'base64url').toString());
   return url.protocol === 'https:' && ['cdn.discordapp.com', 'media.discordapp.net'].includes(url.hostname) && url.pathname.startsWith('/attachments/') ? url.href : null;
+}
+
+// Quem fez o pedido, assinado pelo Discord (Autenticação de proxy, no portal). null: veio sem assinatura válida.
+let key;
+const lock = async () => (key ??= createPublicKey({ key: Buffer.concat([Buffer.from('302a300506032b6570032100', 'hex'), Buffer.from((await discord('/applications/@me')).verify_key, 'hex')]), format: 'der', type: 'spki' }));
+export async function signedUser(request, now = Date.now()) {
+  const raw = request.headers.get('x-discord-proxy-payload'), signed = request.headers.get('x-signature-ed25519'), when = request.headers.get('x-signature-timestamp') ?? '';
+  if (!raw || !signed || raw.length > 4000 || signed.length > 200) return null;
+  try {
+    const body = Buffer.from(raw, 'base64'), mark = Buffer.from(signed, /^[\da-f]{128}$/i.test(signed) ? 'hex' : 'base64'), k = await lock();
+    // A documentação mostra a assinatura sobre o conteúdo; alguns pedidos trazem a hora na frente.
+    if (![body, Buffer.concat([Buffer.from(when), body]), Buffer.from(raw), Buffer.from(when + raw)].some((x) => verify(null, x, k, mark))) return null;
+    const p = JSON.parse(body), ends = typeof p.expires_at === 'number' ? p.expires_at * (p.expires_at < 1e12 ? 1000 : 1) : Date.parse(p.expires_at);
+    return String(p.application_id ?? APP) === APP && /^\d+$/.test(String(p.user_id)) && !(ends < now) ? { user: String(p.user_id), guild: p.guild_id ? String(p.guild_id) : null } : null;
+  } catch (e) { console.error('Assinatura:', e.message); return null; }
 }

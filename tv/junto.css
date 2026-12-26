@@ -49,3 +49,23 @@ body:not([data-tela=no-ar]) .aviso{display:grid}
 @media (prefers-reduced-motion:reduce){button:active{transform:none}}
 .feed{align-self:start;color:var(--lilas);font-weight:800;text-underline-offset:4px;padding:10px 0}
 .feed:hover{color:#fff}
+.tubo{touch-action:none;user-select:none}
+/* O botão enche conforme os votos chegam */
+.votos{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.votos button{--cheio:0;position:relative;overflow:hidden;isolation:isolate;min-height:58px;padding:8px 14px;background:#ffffff1f;color:#fff;display:grid;justify-items:center;line-height:1.2}
+.votos button::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--vinho);transform-origin:left;transform:scaleX(var(--cheio));transition:transform .25s ease-out}
+.votos button:hover{background:#ffffff33}
+.votos button[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--lilas)}
+.votos button:disabled{cursor:default;opacity:.6}
+.votos small{font-weight:600;font-size:14px;color:#ffffffdb;font-variant-numeric:tabular-nums}
+#quorum{grid-column:1/-1;font-size:14px;color:#ffffffd0;min-height:2.9em}
+@media (max-width:640px),(max-aspect-ratio:4/5){
+  aside{position:relative}
+  aside header{padding-right:150px}
+  aside header p,.volume{display:none}
+  aside .feed{position:absolute;right:0;top:-6px}
+  #quorum{min-height:0}
+  #grade{grid-auto-columns:max-content}
+  #grade button{grid-template-columns:auto 38px max-content;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){.votos button::before{transition:none}}

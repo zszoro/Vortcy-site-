@@ -9,7 +9,7 @@ const tv = await import('../api/tv.js'), video = await import('../api/video.js')
 const mvhd = (scale, n, long = false) => { const b = Buffer.alloc(80); b.write('mvhd', 20); if (long) { b[24] = 1; b.writeUInt32BE(scale, 44); b.writeBigUInt64BE(BigInt(n), 48); } else { b.writeUInt32BE(scale, 36); b.writeUInt32BE(n, 40); } return b; };
 
 test('grade: no mesmo instante, a mesma cena; dá a volta e mostra a hora certa do próximo', () => {
-  const list = [{ tempo: 10 }, { tempo: 20 }, { tempo: 5 }], turn = total(list) * 1000, base = Math.ceil(1.7e12 / turn) * turn;
+  const list = [{ tempo: 10 }, { tempo: 20 }, { tempo: 5 }], turn = Math.round(total(list) * 1000), base = Math.ceil(1.7e12 / turn) * turn;
   assert.equal(onAir([], 5), null);
   const a = onAir(list, base + 12_000), b = onAir(list, base + 12_000 + turn * 7);
   assert.equal(a.index, 1);

@@ -27,7 +27,8 @@ const cutsOf = (hall) => cached(posts, hall.id, 30_000, async () => (await disco
 const shape = ({ a, m }, hall) => ({ id: a.id, em: Date.parse(m.timestamp), largura: a.width, altura: a.height, url: a.url, capa: a.proxy_url, chave: seal(hall.id, m.id), curtidas: likesOf(m), feed: Boolean(heart(m)) });
 const who = (m) => m.mentions?.[0]?.global_name ?? m.mentions?.[0]?.username ?? '';
 
-async function program(guild) {
+const program = (guild) => cached(halls, guild, 30_000, () => make(guild));
+async function make(guild) {
   const [info, hall] = await Promise.all([discord(`/guilds/${guild}`), hallOf(guild)]);
   const cuts = hall ? (await cutsOf(hall)).slice(0, 30) : [];
   const items = (await Promise.all(cuts.map(async (x) => ({ ...shape(x, hall), por: who(x.m), tempo: await measure(x.a) })))).filter((x) => x.tempo > 1);
@@ -55,6 +56,7 @@ const everyone = () => cached(servers, 'todos', 60_000, async () => {
 // Demonstração aberta em qualquer navegador: cortes de exemplo, feitos com a arte do próprio bot.
 const DEMO = [[8, 'Isac'], [9, 'Fred'], [7, 'Bia'], [8, 'Caio', 960, 540]].map(([tempo, por, largura = 540, altura = 960], k) => ({ id: `demo${k + 1}`, tempo, por, em: 0, largura, altura, curtidas: [12, 48, 7, 31][k], casa: `Servidor de exemplo ${k + 1}`, icone: null, chave: '', feed: true, video: `/tv/demo/${k + 1}.mp4`, capa: `/tv/demo/${k + 1}.webp` }));
 
+export { DEMO, program };
 const ready = ({ url, capa, ...x }) => ({ ...x, video: pack(url), capa: capa ? pack(`${capa}${capa.includes('?') ? '&' : '?'}format=webp&width=180&height=320`) : null });
 export async function GET(request) {
   const q = new URL(request.url).searchParams, instance = q.get('instance') ?? '';
@@ -65,7 +67,7 @@ export async function GET(request) {
     const at = await place(instance);
     if (!at) return json({ erro: 'fora' }, 403);
     if (q.get('feed') === 'todos') return json({ agora: Date.now(), cortes: (await everyone()).map(ready) });
-    const p = await cached(halls, at.guild, 30_000, () => program(at.guild));
+    const p = await program(at.guild);
     return json({ ...p, agora: Date.now(), cortes: p.cortes.map(ready) });
   } catch (e) {
     console.error(e.message);
