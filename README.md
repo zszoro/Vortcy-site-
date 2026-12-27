@@ -19,3 +19,4 @@ Atividade do Discord: abre dentro da call e passa os cortes do servidor, com tod
 - Precisa da variável `DISCORD_TOKEN` no projeto da Vercel e, no portal do Discord, da atividade ligada com o mapeamento `/` para `vortcy.vercel.app`.
 - Demonstração sem Discord: `/tv/?demo`. Usa os vídeos de `tv/demo/`, feitos com a arte do bot.
 - Testes: `node --test test/tv.test.js`.
+- Esteira de avaliações: `api/avaliacoes.js` lê o canal do Discord. Ponha o id em `CANAL`. Sem canal, ou com menos de 3, a esteira mostra frases do próprio gorila. Não escreva avaliação de cliente à mão.

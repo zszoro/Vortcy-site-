@@ -2,36 +2,36 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<title>Vortcy | Escreva o nome, eu monto o servidor</title>
+<title>Vortcy, o bot de Discord que monta sua loja</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="O Vortcy é um bot de Discord que monta o servidor, abre a loja com PIX e desenha a arte. Teste aqui com o nome da sua loja.">
 <meta name="theme-color" content="#12061f">
-<meta property="og:title" content="Vortcy: escreva o nome, eu monto o servidor">
+<meta property="og:title" content="Vortcy, o bot de Discord que monta sua loja">
 <meta property="og:description" content="Loja, vendas no Pix, designs, parcerias, tickets e IA que conversa. Tudo em um bot, por R$ 9,90 por mês.">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://vortcy.vercel.app/">
 <meta property="og:image" content="https://vortcy.vercel.app/img/capa.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icone.png" type="image/png">
-<link rel="preload" href="img/gorila/busto.webp" as="image" imagesrcset="img/gorila/busto-640.webp 640w, img/gorila/busto.webp 1024w" imagesizes="(max-width:820px) 104vw, 68svh">
+<link rel="preload" href="img/gorila/busto.webp" as="image" imagesrcset="img/gorila/busto-640.webp 640w, img/gorila/busto.webp 1024w" imagesizes="(max-width:820px) 128vw, 74vw">
 <link rel="preload" href="fontes/Anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
 </head>
 <body>
-<header class="topo">
-  <a class="marca" href="#inicio">Vortcy</a>
-  <a class="valor-topo" href="#tudo"><b data-preco></b> por mês</a>
-  <a class="botao" data-adicionar>Adicionar ao Discord</a>
-</header>
-
 <main>
 <section class="palco" id="inicio">
   <canvas class="cena" id="cena" aria-hidden="true"></canvas>
-  <canvas class="brasa" id="brasa" aria-hidden="true"></canvas>
-  <div class="chefe" id="chefe"><img src="img/gorila/busto.webp" srcset="img/gorila/busto-640.webp 640w, img/gorila/busto.webp 1024w" sizes="(max-width:820px) 104vw, 68svh" width="1024" height="1024" alt="O gorila do Vortcy, de terno e chapéu"><i class="olho"></i><i class="olho"></i></div>
+  <div class="chefe" id="chefe"><img src="img/gorila/busto.webp" srcset="img/gorila/busto-640.webp 640w, img/gorila/busto.webp 1024w" sizes="(max-width:820px) 128vw, 74vw" width="1024" height="1024" alt="O gorila do Vortcy, de terno e chapéu"><i class="olho"></i><i class="olho"></i></div>
   <canvas class="nomao" id="nomao" aria-hidden="true"></canvas>
+  <header class="topo">
+    <a class="marca" href="#inicio">Vortcy</a>
+    <a class="botao claro" data-adicionar>Adicionar ao Discord</a>
+  </header>
+</section>
+
+<div class="folha">
   <form class="comando" id="comando" autocomplete="off">
-    <h1>Escreva o nome. Eu monto o servidor.</h1>
+    <h1>Escreve o nome aí que eu monto o servidor</h1>
     <div class="linha">
       <label class="campo"><span>/montar</span><input id="nome" maxlength="18" placeholder="Nome da sua loja" aria-label="Nome da sua loja" enterkeyhint="go"></label>
       <label class="cor" title="Trocar a cor"><input type="color" id="cor" value="#6a1ee0" aria-label="Cor do servidor"></label>
@@ -39,32 +39,32 @@
     </div>
     <div class="nichos" id="nichos" role="group" aria-label="O que você vende"></div>
   </form>
-</section>
 
-<section class="tudo" id="tudo">
-  <div class="oferta">
-    <h2>Tudo isso em um bot só</h2>
-    <p class="quanto"><span>Por apenas</span><strong data-preco></strong><span>por mês</span></p>
-    <a class="botao" data-contratar></a>
-  </div>
-  <ul class="certos">
-    <li><b>Loja montada do zero</b><span>Canais, cargos, regras e painéis prontos</span></li>
-    <li><b>Vendas automáticas</b><span>O cliente paga no Pix e recebe na hora</span></li>
-    <li><b>Designs do zero</b><span>Logo, logo animada, capa e banners</span></li>
-    <li><b>IA que conversa</b><span>Entra na call, ouve e responde falando</span></li>
-    <li><b>Parcerias automáticas</b><span>Publica e fecha com outros servidores</span></li>
-    <li><b>Atendente de voz com IA</b><span>Responde preço e estoque na call</span></li>
-    <li><b>Tickets organizados</b><span>Um canal só para o cliente e a equipe</span></li>
-    <li><b>Moderação com IA</b><span>Ajuda a achar golpe, briga e ameaça</span></li>
-    <li><b>Proteção do servidor</b><span>Contra spam, invasão e convite de fora</span></li>
-    <li><b>Cortes de vídeo</b><span>Acha o melhor momento e põe legenda</span></li>
-    <li><b>Rádio e pedido de música</b><span>Todo mundo ouvindo junto na call</span></li>
-    <li><b>Pesquisa na internet</b><span>Concorrentes, preços e tendências</span></li>
-  </ul>
-</section>
+  <section class="tudo" id="tudo">
+    <div class="oferta">
+      <h2>Tudo isso em um bot, por apenas</h2>
+      <p class="cartaz"><span class="fala" data-preco></span><span class="cifra" aria-hidden="true">R$</span><span class="reais" aria-hidden="true"></span><span class="resto" aria-hidden="true"><b class="centavos"></b>por mês</span></p>
+      <a class="botao" data-contratar></a>
+    </div>
+    <ul class="certos">
+      <li>Loja montada do zero</li>
+      <li>Vendas automáticas no Pix</li>
+      <li>Designs do zero, com logo e banners</li>
+      <li class=eu>IA que conversa na call</li>
+      <li>Parcerias automáticas</li>
+      <li>Atendente de voz com IA</li>
+      <li>Tickets organizados</li>
+      <li>Moderação com IA</li>
+      <li>Proteção contra spam e invasão</li>
+      <li>Cortes de vídeo com legenda</li>
+      <li>Rádio e pedido de música</li>
+      <li>Pesquisa na internet</li>
+    </ul>
+  </section>
+</div>
 
 <section class="servidor" id="servidor">
-  <div class="frase"><h2 id="frase">Seu servidor aparece aqui</h2><p id="subfrase">Escolha um canal. Os painéis, a compra e os tickets funcionam como exemplo.</p></div>
+  <div class="frase"><h2 id="frase">Seu servidor aparece aqui</h2><p id="subfrase">Pode clicar nos canais. Dá para simular uma compra e abrir ticket.</p></div>
   <div class="janela" id="janela" data-vista="lista">
     <nav class="canais" aria-label="Canais do servidor de exemplo">
       <div class="capa"><canvas id="capa" aria-hidden="true"></canvas><b id="capa-nome"></b></div>
@@ -80,34 +80,36 @@
 </section>
 
 <section class="mural" id="mural">
-  <h2>Cada canal ganha uma arte só dele</h2>
-  <div class="fitas" id="fitas" aria-label="Banners desenhados pelo Vortcy" role="img"></div>
-  <p>Banners feitos pelo próprio bot. Não gostou de um? Você pede outro com um botão.</p>
+  <h2>Essas artes fui eu que fiz</h2>
+  <p>Cada canal ganha a sua, com o nome do servidor. Se não gostar, é só apertar um botão que eu faço outra.</p>
+  <div class="muro" id="muro" role="img" aria-label="Banners desenhados pelo Vortcy, colados em uma parede"></div>
+</section>
+
+<section class="falas" id="avaliacoes">
+  <h2 id="falas-titulo">Por enquanto, quem fala de mim sou eu</h2>
+  <p id="falas-texto">As avaliações dos clientes vão passar nesta esteira, direto do nosso Discord.</p>
+  <div class="esteira" id="esteira" tabindex="0" role="group" aria-label="Esteira de recados"><div class="carga" id="carga"></div></div>
 </section>
 
 <section class="preco" id="preco">
   <img class="chefao" src="img/gorila/busto.webp" width="1024" height="1024" alt="" loading="lazy" decoding="async">
   <div>
-    <h2 id="leve">Leve a sua loja para o Discord</h2>
+    <h2 id="leve">Bora montar o seu?</h2>
     <p class="valor" id="valor"></p>
-    <p id="obs"></p>
-    <ul>
-      <li>O dinheiro das vendas cai direto na sua conta</li>
-      <li>Você confere a prévia antes de eu mexer no servidor</li>
-      <li>Não gostou do que eu criei? O /desfazer volta atrás</li>
-      <li>Tudo em português e por botões</li>
-    </ul>
+    <p>O Pix das suas vendas cai na sua conta, não na minha.</p>
     <a class="botao" data-contratar></a>
   </div>
 </section>
 
 <section class="duvidas" id="duvidas">
-  <h2>Antes de me adicionar</h2>
-  <details open><summary>Você apaga meus canais?</summary><p>Não. Eu crio o que falta e mudo o nome e o visual do servidor, sempre depois que você confere a prévia e confirma. O /desfazer remove o que eu criei.</p></details>
-  <details><summary>Para onde vai o dinheiro?</summary><p>Direto para a sua conta do Mercado Pago. Eu só confiro o pagamento e entrego o produto. Sem Mercado Pago, você usa sua chave PIX e aprova cada pedido.</p></details>
-  <details><summary>Os produtos já nascem à venda?</summary><p>Não. Eles nascem como rascunho, com preço sugerido. Só vendem depois que você confere o preço e coloca estoque.</p></details>
-  <details><summary>Quais permissões você pede?</summary><p>Gerenciar canais, cargos, servidor e mensagens, além de moderação. Eu não peço a permissão de administrador.</p></details>
-  <details><summary>Preciso de impulsos?</summary><p>Só para dois itens, por regra do Discord: logo animada pede nível 1 e capa pede nível 2. O resto funciona sem.</p></details>
+  <h2>Antes que você pergunte</h2>
+  <div class="colunas">
+    <article><h3>Você apaga meus canais?</h3><p>Não. Eu crio o que falta e mudo o nome e o visual do servidor, sempre depois que você confere a prévia e confirma. O /desfazer remove o que eu criei.</p></article>
+    <article><h3>Para onde vai o dinheiro?</h3><p>Direto para a sua conta do Mercado Pago. Eu só confiro o pagamento e entrego o produto. Sem Mercado Pago, você usa sua chave PIX e aprova cada pedido.</p></article>
+    <article><h3>Os produtos já nascem à venda?</h3><p>Não. Eles nascem como rascunho, com preço sugerido. Só vendem depois que você confere o preço e coloca estoque.</p></article>
+    <article><h3>Quais permissões você pede?</h3><p>Gerenciar canais, cargos, servidor e mensagens, além de moderação. Eu não peço a permissão de administrador.</p></article>
+    <article><h3>Preciso de impulsos?</h3><p>Só para dois itens, por regra do Discord: logo animada pede nível 1 e capa pede nível 2. O resto funciona sem.</p></article>
+  </div>
 </section>
 </main>
 

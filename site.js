@@ -6,7 +6,6 @@ const SITE = {
   adicionar: 'https://discord.com/api/oauth2/authorize?client_id=1585752587347562559&scope=bot+applications.commands&permissions=1099783335095',
   contratar: '', // vazio: o botão leva para adicionar o bot
   preco: 'R$ 9,90',
-  obs: 'Com tudo o que você viu nesta página.',
 };
 
 const $ = (id) => document.getElementById(id);
@@ -22,10 +21,10 @@ const erro = (e) => console.warn(e.message);
 for (const a of document.querySelectorAll('[data-adicionar]')) Object.assign(a, { href: SITE.adicionar, target: '_blank', rel: 'noopener' });
 for (const a of document.querySelectorAll('[data-contratar]')) Object.assign(a, { href: SITE.contratar || SITE.adicionar, target: '_blank', rel: 'noopener', textContent: SITE.contratar ? 'Contratar no Discord' : 'Adicionar ao Discord' });
 for (const e of document.querySelectorAll('[data-preco]')) e.textContent = SITE.preco;
-$('valor').textContent = `${SITE.preco} por mês`; $('obs').textContent = SITE.obs;
+$('valor').textContent = `${SITE.preco} por mês`;
+{ const [reais, centavos] = SITE.preco.replace('R$', '').trim().split(','); document.querySelector('.reais').textContent = reais; document.querySelector('.centavos').textContent = `,${centavos}`; }
 
 /* ---------- Palco ---------- */
-const palco = $('inicio');
 async function escreveNome() {
   const n = nicho(), c = $('nomao');
   await document.fonts.load(`60px "${n.fonte}"`);
@@ -33,8 +32,8 @@ async function escreveNome() {
   if (!w || n !== nicho()) return;
   c.width = w * k; c.height = h * k;
   const x = c.getContext('2d'); x.scale(k, k);
-  const t = semAcento(nome()).toLocaleUpperCase('pt-BR'), linhas = quebra(t, n.fonte, w < 700 ? 8 : 14);
-  letreiro(x, linhas, { cx: w / 2 - 4, topo: 8, area: Math.min(w * 0.93, 1240), altura: h - 34, fonte: n.fonte, p: p(), estica: 1.9 });
+  const t = semAcento(nome()).toLocaleUpperCase('pt-BR'), linhas = quebra(t, n.fonte, 3);
+  letreiro(x, linhas, { cx: 8, topo: 8, area: w - 26, altura: h - 26, fonte: n.fonte, p: { ...p(), sombra: estado.cor === n.cor ? n.brilho : estado.cor }, jeito: 'chapado', lado: 'left', estica: 1.55 });
 }
 function pintaPalco(troca) {
   const n = nicho(), cores = p();
@@ -42,45 +41,22 @@ function pintaPalco(troca) {
   const s = $('servidor').style;
   s.setProperty('--main', cores.main); s.setProperty('--glow', cores.glow); s.setProperty('--night', cores.night); s.setProperty('--fonte', `"${n.fonte}"`);
   $('comando').style.setProperty('--cliente', cores.main);
-  if (troca && !calmo) { const o = $('chefe'); o.classList.remove('troca'); void o.offsetWidth; o.classList.add('troca'); estouro = 1; }
+  if (troca && !calmo) { const o = $('chefe'); o.classList.remove('troca'); void o.offsetWidth; o.classList.add('troca'); }
   return escreveNome();
 }
-let estouro = 0;
-// Fundo: retícula de quadrinho, com os pontos maiores perto do gorila.
+// Fundo chapado com sombra de retícula, como em gibi impresso.
 function pintaFundo() {
   const c = $('cena'), k = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight, x = c.getContext('2d');
   if (!w) return;
   c.width = w * k; c.height = h * k; x.scale(k, k);
-  const X = w / 2, Y = h * 0.4, R = Math.min(w * 0.78, h * 0.82), passo = w < 700 ? 13 : 17;
-  const g = x.createRadialGradient(X, Y, 0, X, Y, R);
-  g.addColorStop(0, '#6a1ee0'); g.addColorStop(0.45, '#40128f'); g.addColorStop(1, '#12061f');
-  x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#9b5cff';
-  for (let j = 0, y = 0; y < h + passo; y += passo * 0.866, j++) for (let i = (j % 2) * passo / 2; i < w + passo; i += passo) {
-    const f = 1 - Math.hypot(i - X, y - Y) / R; if (f <= 0) continue;
-    x.globalAlpha = Math.min(0.85, f * 1.3); x.beginPath(); x.arc(i, y, passo * 0.52 * f ** 0.8, 0, 6.3); x.fill();
+  x.fillStyle = '#6a1ee0'; x.fillRect(0, 0, w, h); x.fillStyle = '#3f0d99';
+  const passo = w < 700 ? 9 : 13;
+  for (let j = 0, y = 0; y < h + passo; y += passo * 0.5, j++) for (let i = (j % 2) * passo / 2; i < w + passo; i += passo) {
+    const f = (i / w) * 0.9 + (y / h) * 0.55 - 0.42; if (f <= 0.03) continue;
+    x.beginPath(); x.arc(i, y, Math.min(passo * 0.52, passo * 0.62 * f), 0, 6.3); x.fill();
   }
 }
-{ // Brasas subindo atrás do nome
-  const c = $('brasa'), x = c.getContext('2d'), r = sorteio('brasa'); let visivel = true, w = 0, h = 0;
-  const pts = Array.from({ length: innerWidth < 700 ? 46 : 90 }, () => ({ x: r(), y: r(), s: 0.8 + r() ** 3 * 4.5, v: 0.02 + r() * 0.07, f: r() * 6 }));
-  const mede = () => { w = c.width = c.clientWidth; h = c.height = c.clientHeight; };
-  new ResizeObserver(() => { mede(); pintaFundo(); escreveNome().catch(erro); }).observe(c);
-  let antes = 0;
-  const quadro = (t) => {
-    if (!visivel) return;
-    const dt = Math.min(0.05, (t - antes) / 1000); antes = t; estouro *= 0.94;
-    x.clearRect(0, 0, w, h); x.fillStyle = '#dccbff';
-    for (const q of pts) {
-      q.y -= q.v * dt * (1 + estouro * 26); if (q.y < -0.02) { q.y = 1.02; q.x = r(); }
-      x.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t / 900 + q.f));
-      x.beginPath(); x.ellipse((q.x + Math.sin(t / 2600 + q.f) * 0.012) * w, q.y * h, q.s, q.s * (1 + estouro * 7), 0, 0, 6.3); x.fill();
-    }
-    if (!calmo) requestAnimationFrame(quadro);
-  };
-  new IntersectionObserver(([e]) => { const v = visivel; visivel = e.isIntersecting; if (visivel && !v) requestAnimationFrame(quadro); }).observe(palco);
-  mede(); requestAnimationFrame(quadro);
-}
-if (!calmo) palco.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || innerWidth <= 820) return; palco.style.setProperty('--x', (e.clientX / innerWidth - 0.5) * 2); palco.style.setProperty('--y', (e.clientY / innerHeight - 0.5) * 2); });
+new ResizeObserver(() => { pintaFundo(); escreveNome().catch(erro); }).observe($('inicio'));
 
 function escolheNicho(i) {
   Object.assign(estado, { nicho: i, cor: NICHOS[i].cor, brilho: NICHOS[i].brilho });
@@ -185,7 +161,7 @@ $('volta').onclick = () => { $('janela').dataset.vista = 'lista'; $('lista').que
 async function monta(rolar) {
   const vez = ++estado.vez; estado.montado = true; Object.assign(estado, { artes: {}, extras: [], atual: null });
   const n = nome(), planos = mapa(), total = planos.reduce((s, [, l]) => s + l.length + 1, 0) + CARGOS.length;
-  $('frase').textContent = `Montando ${n}`; $('capa-nome').textContent = n; $('leve').textContent = estado.nome.trim() ? `Leve ${n} para o Discord` : 'Leve a sua loja para o Discord';
+  $('frase').textContent = `Montando ${n}`; $('capa-nome').textContent = n; $('leve').textContent = estado.nome.trim() ? `Bora montar ${n}?` : 'Bora montar o seu?';
   $('lista').replaceChildren(); $('mensagens').replaceChildren(); $('membros').replaceChildren(cria('b', { textContent: 'Cargos' })); $('outra').hidden = true; $('titulo-canal').textContent = '/montar'; $('janela').dataset.vista = 'lista';
   $('obra').hidden = false; $('barra').style.width = '0';
   if (rolar) $('servidor').scrollIntoView({ behavior: calmo ? 'auto' : 'smooth' });
@@ -209,10 +185,30 @@ async function monta(rolar) {
 $('comando').onsubmit = (e) => { e.preventDefault(); estado.mexeu = true; $('nome').blur(); monta(true).catch(erro); };
 new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); if (!estado.montado) { estado.mexeu = true; monta(false).catch(erro); } } }, { threshold: 0.3 }).observe($('janela'));
 
-/* ---------- Mural ---------- */
-{
-  for (const fila of [['bots', 'drops', 'frutas', 'gemas', 'musica', 'vip'], ['espadas', 'keys', 'contas', 'roupas', 'sites', 'design']]) {
-    const l = fila.map((x) => `img/arte/${x}.webp`);
-    $('fitas').append(cria('div', { className: 'fita' }, ...[...l, ...l].map((src) => cria('img', { src, alt: '', width: 900, height: 345, loading: 'lazy', decoding: 'async' }))));
-  }
+/* ---------- Parede ---------- */
+$('muro').append(...['bots', 'drops', 'keys', 'musica', 'gemas', 'espadas', 'sites', 'frutas', 'vip'].map((x) => cria('img', { src: `img/arte/${x}.webp`, alt: '', width: 900, height: 345, loading: 'lazy', decoding: 'async' })));
+
+/* ---------- Esteira ---------- */
+// Nunca escreva avaliação de cliente aqui. As de verdade vêm do canal do Discord, por /api/avaliacoes.
+const EU = [
+  'Nota 5. Fui eu que dei.',
+  'Me chama de gorila na call que eu respondo.',
+  'As artes ali de cima fui eu que fiz. A minha foto, não.',
+  'Pode cantar errado. Eu acho a música.',
+  'Não gostou do que eu montei? Usa o /desfazer, sem ressentimento.',
+  'Manda o vídeo longo que eu corto e ponho a legenda.',
+  'Cobro no Pix sem vergonha nenhuma. O dinheiro vai para o dono.',
+];
+function carrega(lista) {
+  const papel = (r, copia) => { const f = cria('figure', { className: 'recado' }, cria('blockquote', { textContent: r.texto }), cria('figcaption', { textContent: r.nome })); if (copia) f.setAttribute('aria-hidden', 'true'); return f; };
+  // Duas metades iguais: quando a primeira sai, a segunda está no mesmo lugar.
+  const volta = []; while (volta.length < 8) volta.push(...lista);
+  $('carga').replaceChildren(...[0, 1].flatMap((m) => volta.map((r, i) => papel(r, m > 0 || i >= lista.length))));
+  $('carga').style.setProperty('--tempo', `${volta.length * 6}s`);
 }
+carrega(EU.map((texto) => ({ texto, nome: 'Vortcy, falando dele mesmo' })));
+fetch('/api/avaliacoes').then((r) => (r.ok ? r.json() : null)).then((d) => {
+  if (!(d?.avaliacoes?.length >= 3)) return;
+  $('falas-titulo').textContent = 'Agora quem fala são eles'; $('falas-texto').textContent = 'Direto do canal de avaliações do nosso Discord.';
+  carrega(d.avaliacoes);
+}).catch(() => {});

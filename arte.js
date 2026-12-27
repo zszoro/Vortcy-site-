@@ -70,6 +70,10 @@ export function letreiro(x, linhas, { cx, topo, area, altura, fonte, p, jeito = 
     y += alto[i] + (i ? vao : 0);
     x.save(); x.translate(cx, y); x.scale(1, k); x.font = `${s}px "${fonte}"`; x.textAlign = lado; x.textBaseline = 'alphabetic';
     const poe = (dx, dy, cor) => { x.fillStyle = cor; x.fillText(l, dx, dy); };
+    if (jeito === 'chapado') { // tinta chapada: contorno preto e a cor do cliente saindo por baixo, fora do registro
+      const d = Math.max(4, s * 0.05), t = Math.max(6, s * 0.055); x.lineJoin = 'round'; x.lineWidth = t; x.strokeStyle = '#12061f';
+      x.strokeText(l, d, d); x.strokeText(l, 0, 0); poe(d, d, p.sombra); x.lineWidth = t * 0.55; x.strokeText(l, 0, 0); poe(0, 0, '#fbf6ff'); x.restore(); return;
+    }
     x.save(); x.shadowColor = 'rgba(0,0,0,.65)'; x.shadowBlur = fundo * 2.4; x.shadowOffsetY = fundo; poe(fundo, fundo, p.night); x.restore();
     if (jeito === 'contorno') { x.lineWidth = Math.max(2, s * 0.024); x.lineJoin = 'round'; x.strokeStyle = p.glow; x.strokeText(l, fundo * 1.25, fundo * 1.25); poe(0, 0, '#ffffff'); }
     else {
