@@ -8,7 +8,8 @@ h1{font:400 clamp(26px,4.4vw,52px)/1.1 Anton,Impact,sans-serif;text-wrap:balance
 h2{font-size:17px;font-weight:800}
 [hidden]{display:none!important}
 button,#fora{font:inherit;font-weight:800;min-height:48px;padding:10px 22px;border:0;border-radius:8px;background:var(--lilas);color:#120610;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;justify-self:start}
-button:hover,#fora:hover{background:#fff}button:active{transform:translateY(2px)}
+button:disabled{opacity:.5;cursor:default}
+button:hover:enabled,#fora:hover{background:#fff}button:active{transform:translateY(2px)}
 :focus-visible{outline:3px solid #fff;outline-offset:3px}
 main{position:relative;max-width:1000px;min-height:100dvh;margin:auto;padding:max(16px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) max(20px,env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));display:grid;align-content:start;gap:clamp(16px,3vh,28px)}
 .tela{width:100%;aspect-ratio:16/9;max-height:62dvh;margin-inline:auto;background:#000;border-radius:10px;overflow:hidden}

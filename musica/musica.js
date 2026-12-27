@@ -32,7 +32,7 @@ function draw() {
   put('titulo', faixa?.titulo ?? 'Fila vazia');
   put('canal', faixa?.canal ?? '');
   put('capa', faixa?.titulo ?? 'Ouvir junto');
-  if (!$('entrar').hidden) put('capa-texto', !faixa ? 'A fila está vazia. Peça no Discord: @Vortcy nome da música.' : antes ? 'Começa agora.' : `Já tocou ${clock(segundo)}. Você entra no mesmo ponto da galera.`);
+  if (ready && !$('entrar').hidden) put('capa-texto', !faixa ? 'A fila está vazia. Peça no Discord: @Vortcy nome da música.' : antes ? 'Começa agora.' : `Já tocou ${clock(segundo)}. Você entra no mesmo ponto da galera.`);
   $('fila').hidden = !depois.length;
   const next = depois.slice(0, 12), key = next.map((f) => f.id + f.ini).join();
   if ($('lista').dataset.key !== key) {
@@ -75,18 +75,19 @@ window.onYouTubeIframeAPIReady = () => {
   player = new YT.Player('player', {
     playerVars: { playsinline: 1, rel: 0, origin: location.origin },
     events: {
-      onReady: () => { ready = true; follow(); },
-      onError: () => { if (chosen) failed.set(chosen, 1); chosen = ''; playing = ''; follow(); },
+      onReady: () => { ready = true; $('entrar').disabled = false; follow(); },
+      // 2 é pedido mal feito, e não vídeo trancado: não culpa a música.
+      onError: ({ data }) => { if (data === 2) return; if (chosen) failed.set(chosen, 1); chosen = ''; playing = ''; follow(); },
     },
   });
 };
-$('entrar').onclick = () => { inside = true; document.body.dataset.tela = 'sala'; if (ready) { player.playVideo?.(); } follow(); };
+$('entrar').onclick = () => { inside = true; document.body.dataset.tela = 'sala'; follow(); };
 $('junto').onclick = join;
 addEventListener('visibilitychange', () => { if (!document.hidden) sync().then(pull).then(follow); });
 
 const api = document.createElement('script');
 api.src = 'https://www.youtube.com/iframe_api';
-api.onerror = () => put('recado', 'O player do YouTube não carregou. Confira a internet ou o bloqueador de anúncios.');
+api.onerror = () => put('capa-texto', 'O player do YouTube não carregou. Confira a internet ou o bloqueador de anúncios.');
 document.head.append(api);
 await sync();
 await pull();
