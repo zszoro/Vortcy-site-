@@ -7,9 +7,12 @@ const kept = (k) => { try { return JSON.parse(localStorage.getItem(k)) ?? []; } 
 const liked = new Set(kept('curtidos')), gone = new Set(kept('escondidos'));
 
 const MOODS = { riso: 'Engraçado', fogo: 'Pegou fogo', caveira: 'Morri', choque: 'Que isso' }, TALK = 'M4 4h16a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2h-7l-6 5v-5H4a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2z';
+const me = (() => { try { return localStorage.eu ??= crypto.randomUUID(); } catch { return crypto.randomUUID(); } })();
+let sdk = null;
 const NICHES = { engracado: 'Engraçados', jogos: 'Jogos', podcast: 'Podcasts', musica: 'Música', esporte: 'Esportes', estudo: 'Estudos', outros: 'Outros' };
 const felt = new Set(kept('reacoes'));
 let every = [], niche = kept('nicho')[0] ?? '';
+const UP = 'M12 5l8 9h-5.500v5h-5v-5H4z', DOWN = 'M12 19l-8-9h5.500V5h5v5H20z';
 const HEART = 'M12 21s-7.5-4.7-9.6-9C.9 8.6 2.6 4.5 6.5 4.5c2.3 0 4.1 1.2 5.5 3.2 1.4-2 3.2-3.2 5.5-3.2 3.9 0 5.6 4.1 4.1 7.5C19.5 16.3 12 21 12 21z', FLAG = 'M5 3h2v18H5zM8 4h11l-2.500 4L19 12H8z';
 const svg = (d, name = '') => { const s = document.createElementNS('http://www.w3.org/2000/svg', 'svg'), p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); s.setAttribute('viewBox', '0 0 24 24'); s.setAttribute('aria-hidden', 'true'); if (name) s.setAttribute('class', name); p.setAttribute('d', d); s.append(p); return s; };
 const el = (tag, className, props = {}) => Object.assign(document.createElement(tag), { className }, props);
@@ -35,7 +38,7 @@ function show(name) {
 }
 
 async function load() {
-  const mine = ++asked, q = demo ? 'demo=1' : `instance=${encodeURIComponent(instance)}${feed === 'todos' ? '&feed=todos' : ''}`;
+  const mine = ++asked, q = demo ? 'demo=1' : `instance=${encodeURIComponent(instance)}&feed=${feed}`;
   const data = await fetch(`/api/tv?${q}`).then((r) => r.json()).catch(() => null);
   if (mine !== asked) return; // trocou de aba no meio
   if (!data || data.erro) { if (!cuts.length) show(SAY[data?.erro] ? data.erro : 'erro'); return; }
@@ -49,10 +52,21 @@ async function load() {
   // Corte novo entra logo depois do que está na tela, sem mexer no que a pessoa vê.
   const known = new Set(cuts.map((c) => c.id)), fresh = list.filter((c) => !known.has(c.id));
   if (!fresh.length) return;
-  cuts.push(...fresh);
-  const at = now ?? fila.firstElementChild;
-  at?.after(...fresh.map(card));
+  // Entra logo depois do que está na tela.
+  const at = now ? cuts.indexOf(now.cut) + 1 : 0, made = at > 0 && at <= fila.children.length;
+  cuts.splice(at || cuts.length, 0, ...fresh);
+  if (made) { now.after(...fresh.map(card)); arrows(); } else grow();
 }
+// O celular não aguenta centenas de cortes de uma vez: monta de pouco em pouco, conforme a pessoa desce.
+const STEP = 8;
+function grow() {
+  const from = fila.children.length, left = now ? from - 1 - [...fila.children].indexOf(now) : 0;
+  if (left < 4 && from < cuts.length) fila.append(...cuts.slice(from, from + STEP).map(card));
+  arrows();
+}
+function arrows() { $('volta').disabled = !now?.previousElementSibling; $('passa').disabled = !now?.nextElementSibling; }
+let hush;
+function warn(words) { $('recado').textContent = words; $('recado').hidden = false; clearTimeout(hush); hush = setTimeout(() => { $('recado').hidden = true; }, 3200); }
 const fit = () => every.filter((c) => feed !== 'todos' || !niche || c.nicho === niche);
 // Só aparecem os assuntos que têm corte.
 function topics() {
@@ -64,7 +78,8 @@ function topics() {
 function choose(k) { niche = k; keep('nicho', [k]); topics(); cuts = fit(); build(); }
 function build() {
   now = null;
-  fila.replaceChildren(...cuts.map(card));
+  fila.replaceChildren();
+  grow();
   fila.scrollTop = 0;
   show(cuts.length ? 'no-ar' : every.length ? 'nicho' : feed);
 }
@@ -80,7 +95,7 @@ function pick(name) {
 function card(cut) {
   const s = el('article', `corte${cut.largura > cut.altura ? ' deitado' : ''}`), frame = el('div', 'quadro'), v = el('video', '', { playsInline: true, loop: true, muted: true, preload: 'none' });
   const base = el('div', 'base'), home = el('div', 'casa'), side = el('div', 'lado'), bar = el('div', 'linha'), run = el('i', ''), title = feed === 'todos' ? cut.casa : `Corte de ${cut.por || 'alguém'}`;
-  if (cut.capa) { const back = el('img', 'fundo', { src: cut.capa, alt: '', loading: 'lazy' }); back.onerror = () => back.remove(); s.append(back); v.poster = cut.capa; }
+  if (cut.capa) { const back = el('img', cut.fundo ? 'fundo' : 'fundo borrado', { src: cut.fundo ?? cut.capa, alt: '', loading: 'lazy', decoding: 'async' }); back.onerror = () => back.remove(); s.append(back); v.poster = cut.capa; }
   const letter = () => el('span', 'icone', { textContent: [...((feed === 'todos' ? title : cut.por) || '?')][0].toUpperCase() });
   let face = letter();
   if (cut.icone && feed === 'todos') { face = el('img', 'icone', { src: cut.icone, alt: '' }); face.onerror = () => face.replaceWith(letter()); }
@@ -94,7 +109,7 @@ function card(cut) {
     const faces = Object.entries(MOODS).filter(([k]) => cut.reacoes?.[k] !== undefined).map(([k, name]) => {
       const b = el('button', '', { type: 'button' }), n = el('span', '');
       b.append(el('img', '', { src: `/tv/emoji/${k}.svg`, alt: '' }), n);
-      b.onclick = () => send(b, felt, `${key} ${k}`, 'reacoes', (d) => { cut.reacoes[k] = Math.max(0, cut.reacoes[k] + d); }, (t) => { cut.reacoes[k] = t; }, (on) => ['reagir', { tipo: k, liga: on }]);
+      b.onclick = () => send(b, felt, `${key} ${k}`, 'reacoes', (d) => { cut.reacoes[k] = Math.max(0, cut.reacoes[k] + d); }, (n) => { cut.reacoes[k] = n; }, (on) => ['reagir', { tipo: k, liga: on }]);
       return { b, draw: () => { const on = felt.has(`${key} ${k}`); b.setAttribute('aria-pressed', String(on)); b.setAttribute('aria-label', `${name}. ${cut.reacoes[k]}`); n.textContent = short(cut.reacoes[k]); } };
     });
     s.draw = () => {
@@ -117,7 +132,9 @@ function card(cut) {
       s.draw();
       if (!demo) {
         const [what, more] = ask(on), r = await act(what, cut, more);
-        if (Number.isInteger(r?.total)) exact(r.total); else { add(on ? -1 : 1); if (on) set.delete(name); else set.add(name); }
+        const mine = Number.isInteger(r?.total) ? r.meu ?? on : !on;
+        if (mine) set.add(name); else set.delete(name);
+        if (Number.isInteger(r?.total)) exact(r.total); else { add(on ? -1 : 1); warn(r?.erro === 'saiu' ? 'Este corte saiu do feed.' : 'Não salvou. Tente de novo.'); }
         s.draw();
       }
       keep(drawer, [...set]);
@@ -135,11 +152,13 @@ function card(cut) {
     const who = el('div', 'quem');
     who.append(face, words);
     home.append(tags, who, feel);
+    // Link de servidor é anúncio pago: só vem do site enquanto o corte está patrocinado.
+    if (cut.convite) { const go = el('button', 'visitar', { type: 'button', textContent: 'Entrar no servidor' }); go.onclick = () => visit(`https://discord.gg/${cut.convite}`); home.append(go); }
     s.draw();
   }
   bar.append(run);
   base.append(home, side);
-  frame.append(v, el('span', 'parado', { textContent: 'Pausado' }));
+  frame.append(v, el('span', 'parado', { textContent: 'Pausado' }), el('span', 'girando'), el('span', 'quebrou', { textContent: 'Este vídeo não abriu' }));
   s.append(frame, base, bar);
   // Um toque pausa. Dois toques curtem.
   let tap;
@@ -147,12 +166,16 @@ function card(cut) {
     if (tap) { clearTimeout(tap); tap = null; if (s.like) { s.like(true); const h = svg(HEART, 'estouro'); h.style.left = `${e.clientX}px`; h.style.top = `${e.clientY - s.getBoundingClientRect().top}px`; h.addEventListener('animationend', () => h.remove()); s.append(h); } return; }
     tap = setTimeout(() => { tap = null; if (v.paused) play(s); else { v.pause(); s.classList.add('pausado'); } }, 230);
   };
+  v.onwaiting = () => s.classList.add('buscando');
+  v.onplaying = v.onpause = () => s.classList.remove('buscando');
+  v.onerror = () => { if (v.getAttribute('src')) { s.classList.remove('buscando'); s.classList.add('falhou'); } };
   v.ontimeupdate = () => { if (v.duration) run.style.transform = `scaleX(${v.currentTime / v.duration})`; };
   Object.assign(s, { cut, video: v });
   eye.observe(s);
   return s;
 }
-const act = (acao, cut, more) => fetch('/api/acao', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, chave: cut.chave, instance, ...more }) }).then((r) => r.json()).catch(() => null);
+const act = (acao, cut, more) => fetch('/api/acao', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ acao, chave: cut.chave, instance, eu: me, ...more }) }).then((r) => r.json()).catch(() => null);
+function visit(url) { if (sdk) sdk.commands.openExternalLink({ url }).catch(() => warn('O Discord não abriu o link.')); else open(url, '_blank', 'noopener'); }
 function report(s, cut) {
   const box = $('denuncia');
   box.returnValue = '';
@@ -176,7 +199,7 @@ let talking = null;
 const DEMO_TALK = { demo1: [{ id: '1', nome: 'Bia', casa: 'Servidor de exemplo 2', texto: 'essa espada ficou absurda' }, { id: '2', nome: 'Caio', casa: 'Servidor de exemplo 4', texto: 'quero uma igual' }], demo3: [{ id: '3', nome: 'Isac', casa: 'Servidor de exemplo 1', texto: 'rindo até agora' }] };
 function tell(words = 'Todos os servidores do feed veem o que você escrever.', bad = false) { $('fala-aviso').textContent = words; $('fala-aviso').className = bad ? 'ruim' : ''; }
 function lines(list, s) {
-  const key = s.cut.corte ?? s.cut.id, seen = list.filter((x) => !gone.has(x.id));
+  const seen = list.filter((x) => !gone.has(x.id));
   s.cut.comentarios = list.length;
   s.draw();
   $('falas').replaceChildren(...(seen.length ? seen.map((x) => {
@@ -188,7 +211,6 @@ function lines(list, s) {
     return li;
   }) : [el('li', '', { textContent: 'Ninguém comentou ainda. Comece você.' })]));
   $('falas').scrollTop = 1e6;
-  void key;
 }
 async function chat(s) {
   talking = s;
@@ -221,18 +243,22 @@ function play(s) {
   v.muted = !sound;
   v.play().catch(() => { if (v.muted || now !== s) return; sound = false; v.muted = true; v.play().catch(() => {}); $('som').hidden = false; });
 }
-const fill = (s) => { if (s && !s.video.src) { s.video.src = s.cut.video; s.video.preload = 'auto'; } };
+const fill = (s) => { if (s && !s.video.getAttribute('src')) { s.classList.remove('falhou'); s.video.preload = 'auto'; s.video.src = s.cut.video; } };
 function enter(s) {
   if (now === s) return;
   if (now) { now.video.pause(); now.video.currentTime = 0; }
   now = s;
+  if (!s.video.getAttribute('src')) s.classList.add('buscando');
   fill(s);
+  grow();
   play(s);
   $('som').hidden = sound;
   // Guarda o próximo pronto e solta os que ficaram longe, para não gastar internet nem memória.
   const all = [...fila.children], at = all.indexOf(s);
-  setTimeout(() => { if (now === s) fill(all[at + 1]); }, 900);
-  all.forEach((x, k) => { if (Math.abs(k - at) > 2 && x.video.src) { x.video.removeAttribute('src'); x.video.load(); } });
+  // O próximo só começa a baixar quando o atual já tem folga: no 4G, os dois juntos travam.
+  const calm = () => { if (now !== s) return; const v = s.video, b = v.buffered, ahead = b.length ? b.end(b.length - 1) - v.currentTime : 0; if (ahead > 6 || (v.duration && ahead >= v.duration - v.currentTime - 0.3)) fill(s.nextElementSibling); else setTimeout(calm, 700); };
+  setTimeout(calm, 500);
+  all.forEach((x, k) => { if ((k < at - 1 || k > at + 1) && x.video.getAttribute('src')) { x.video.removeAttribute('src'); x.video.load(); x.classList.remove('buscando'); } });
 }
 const eye = new IntersectionObserver((list) => { for (const x of list) if (x.intersectionRatio > 0.6) enter(x.target); }, { root: fila, threshold: [0.61] });
 
@@ -244,15 +270,21 @@ addEventListener('keydown', (e) => {
 });
 document.addEventListener('visibilitychange', () => { if (!now) return; if (document.hidden) now.video.pause(); else if (!now.classList.contains('pausado')) play(now); });
 $('som').onclick = () => { sound = true; $('som').hidden = true; if (now) play(now); };
+$('volta').append(svg(UP)); $('passa').append(svg(DOWN));
+$('volta').onclick = () => go(-1);
+$('passa').onclick = () => go(1);
 for (const b of document.querySelectorAll('[data-feed]')) b.onclick = () => pick(b.dataset.feed);
 setInterval(() => { if (!document.hidden) load(); }, 90_000);
 
 show('abrindo');
 if (params.has('frame_id')) {
   try {
-    const { DiscordSDK } = await import('./sdk.js'), sdk = new DiscordSDK('1585752587347562559');
-    await sdk.ready();
-    instance = sdk.instanceId;
+    const { DiscordSDK } = await import('./sdk.js'), kit = new DiscordSDK('1585752587347562559');
+    await kit.ready();
+    sdk = kit;
+    instance = kit.instanceId;
+    // Janelinha do Discord: fica só o vídeo.
+    await kit.subscribe('ACTIVITY_LAYOUT_MODE_UPDATE', (x) => { document.body.classList.toggle('mini', x?.layout_mode === 1 || x?.layout_mode === 2); }).catch(() => {});
   } catch (e) { console.error(e); }
 }
 $('junto').href = `/tv/junto.html?${demo ? 'demo' : `instance_id=${encodeURIComponent(instance)}`}`;

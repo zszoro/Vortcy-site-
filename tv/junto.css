@@ -1,6 +1,6 @@
 @font-face{font-family:Anton;src:url(/fontes/Anton.woff2);font-display:swap}
 @font-face{font-family:Figtree;src:url(/fontes/Figtree.woff2);font-weight:300 900;font-display:swap}
-:root{color-scheme:dark;--noite:#12061f;--roxo:#6a1ee0;--lilas:#c6adff;--borda:max(16px,env(safe-area-inset-left))}
+:root{color-scheme:dark;--noite:#12061f;--roxo:#6a1ee0;--lilas:#c6adff;--borda:max(16px,var(--discord-safe-area-inset-left,env(safe-area-inset-left,0px)))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--noite);color:#fff;font:16px/1.45 Figtree,system-ui,sans-serif;overflow:hidden}
@@ -38,7 +38,7 @@ body:not([data-tela=no-ar]) :is(.tubo,aside){display:none}
 body:not([data-tela=no-ar]) #luz{display:none}
 body:not([data-tela=no-ar]) .aviso{display:grid}
 @media (max-width:640px),(max-aspect-ratio:4/5){
-  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:14px;padding-block:max(14px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-bottom))}
+  main{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) auto;justify-items:center;gap:14px;padding-block:max(14px,var(--discord-safe-area-inset-top,env(safe-area-inset-top,0px))) max(14px,var(--discord-safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}
   .tubo{max-width:100%}.tubo.deitado{width:100%}
   aside{width:100%;gap:8px}
   h1{font-size:24px}

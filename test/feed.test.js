@@ -38,10 +38,16 @@ test('feed: um de cada servidor por vez; fora quem não ligou, canal fechado, ad
 
 test('curtir: conta no botão do corte, até o número de pessoas na call, e volta atrás', async () => {
   const chave = seal('20', '201');
-  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { total: 4 }]);
-  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { total: 5 }]);
-  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { total: 5 }]); // só duas pessoas
-  assert.deepEqual(await post({ acao: 'descurtir', chave }), [200, { total: 4 }]);
+  const [um, dois, tres] = ['aparelho-1', 'aparelho-2', 'aparelho-3'];
+  assert.deepEqual(await post({ acao: 'curtir', chave, eu: um }), [200, { total: 4, meu: true }]);
+  assert.deepEqual(await post({ acao: 'curtir', chave, eu: um }), [200, { total: 4, meu: true }]); // o mesmo aparelho não soma de novo
+  assert.deepEqual(await post({ acao: 'curtir', chave, eu: dois }), [200, { total: 5, meu: true }]);
+  assert.deepEqual(await post({ acao: 'curtir', chave, eu: tres }), [200, { total: 5, meu: false }]); // só duas pessoas
+  assert.deepEqual(await post({ acao: 'descurtir', chave, eu: um }), [200, { total: 4, meu: false }]);
+  assert.deepEqual(await post({ acao: 'descurtir', chave, eu: um }), [200, { total: 4, meu: false }]);
+  assert.deepEqual(await post({ acao: 'curtir', chave, eu: um }), [200, { total: 5, meu: true }]); // e volta a curtir
+  // Dois toques no mesmo instante contam os dois.
+  assert.deepEqual((await Promise.all([post({ acao: 'reagir', tipo: 'fogo', liga: true, chave, eu: um }), post({ acao: 'reagir', tipo: 'fogo', liga: true, chave, eu: dois })])).map((x) => x[1].erro), ['saiu', 'saiu']);
   assert.equal((await post({ acao: 'curtir', chave: seal('10', '103') }))[0], 409); // saiu do feed
 });
 
@@ -74,6 +80,11 @@ test('marca do corte: nicho, patrocínio com fim, reações; botão antigo conti
   assert.equal(markOf({ components: full('jogos', past) }).patrocinado, false);
   assert.deepEqual(markOf({ components: like(1) }), { nicho: 'outros', patrocinado: false, reacoes: {} });
   assert.equal(heart({ components: full('x') }).label, '3');
+  // Convite só enquanto o anúncio está pago. Vídeo do próprio Vortcy não leva nome de servidor.
+  assert.equal(markOf({ components: full('jogos', `${soon}:abcDEF`) }).convite, 'abcDEF');
+  assert.equal('convite' in markOf({ components: full('jogos', `${past}:abcDEF`) }), false);
+  assert.equal(markOf({ components: full('jogos', `${soon}:a b/c`) }).convite, undefined);
+  assert.equal(markOf({ components: [{ type: 1, components: [{ type: 2, label: '0', custom_id: 'feed:curtir:jogos:::v' }] }] }).oficial, true);
 });
 
 test('servidor escolhe os nichos; patrocinado entra um a cada cinco, sem repetir colado e só no nicho dele', () => {
@@ -100,7 +111,7 @@ test('reagir e comentar: conta na mensagem, abre o tópico, assina com o servido
   world['/guilds/1'] = { name: 'Alfa' };
   world[`${r}/threads`] = { id: '201' };
   world['/channels/201/messages'] = {};
-  assert.deepEqual(await post({ acao: 'reagir', tipo: 'riso', liga: true, chave }), [200, { total: 3 }]);
+  assert.deepEqual(await post({ acao: 'reagir', tipo: 'riso', liga: true, chave }), [200, { total: 3, meu: true }]);
   assert.equal((await post({ acao: 'reagir', tipo: 'inventado', liga: true, chave }))[0], 400);
   assert.equal(world[r].components[0].components[1].emoji.id, '9');
   assert.deepEqual(await post({ acao: 'comentarios', chave }), [200, { lista: [] }]);
@@ -116,4 +127,15 @@ test('reagir e comentar: conta na mensagem, abre o tópico, assina com o servido
   assert.equal((await post({ acao: 'comentar', texto: 'de novo', chave }))[0], 429);
   assert.match((await post({ acao: 'comentar', texto: 'olha site.com', chave }))[1].aviso, /link/);
   await post({ acao: 'denunciar', comentario: '1234567890123456', chave });
+});
+
+test('aba do servidor mostra todos os cortes, até os que não estão no feed; espera curta do Discord não perde a curtida', async () => {
+  const { cortes } = await ask('feed=casa');
+  assert.deepEqual(cortes.map((c) => [c.id, c.feed]), [['a101', true], ['a102', true], ['a103', false]]);
+  assert.match(cortes[0].fundo ?? '/api/video', /^\/api\/video/);
+  world['/channels/10/messages/102'] = cut('102', '26');
+  const inner = globalThis.fetch;
+  let blocked = 1;
+  globalThis.fetch = async (url, o = {}) => (o.method === 'PATCH' && blocked-- > 0 ? Response.json({ retry_after: 0.05 }, { status: 429 }) : inner(url, o));
+  try { assert.deepEqual(await post({ acao: 'curtir', chave: seal('10', '102'), eu: 'aparelho-9' }), [200, { total: 4, meu: true }]); assert.equal(blocked, -1); } finally { globalThis.fetch = inner; }
 });

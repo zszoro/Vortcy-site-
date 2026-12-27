@@ -3,7 +3,8 @@
 import { APP, cached, discord, heart, json, likesOf, markOf, NICHES, pack, place, seal, token, VALID } from './_discord.js';
 
 const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z-]/g, '').replace(/^-+|-+$/g, '');
-const HALL = /^(cortes|clipes)-(prontos|publicados)$/, VIEW = 1024n, SERVERS = 40, EACH = 15;
+const HALL = /^(cortes|clipes)-(prontos|publicados)$/, VIEW = 1024n, SERVERS = 100, EACH = 15;
+const VORTCY = '/img/gorila/rosto.webp';
 const halls = new Map(), lengths = new Map(), rooms = new Map(), posts = new Map(), servers = new Map();
 
 // Duração lida do começo do próprio MP4: a TV só anda junta se todos souberem o tempo exato.
@@ -29,6 +30,11 @@ const cutsOf = (hall) => cached(posts, hall.id, 30_000, async () => (await disco
 const shape = ({ a, m }, hall) => ({ id: a.id, em: Date.parse(m.timestamp), largura: a.width, altura: a.height, url: a.url, capa: a.proxy_url, chave: seal(hall.id, m.id), curtidas: likesOf(m), comentarios: m.thread?.message_count ?? 0, feed: Boolean(heart(m)), ...markOf(m) });
 const who = (m) => m.mentions?.[0]?.global_name ?? m.mentions?.[0]?.username ?? '';
 
+// Aba do servidor: todos os cortes do canal, sem medir a duração, que só o Assistir junto usa.
+async function homeOf(guild) {
+  const hall = await hallOf(guild);
+  return hall ? (await cutsOf(hall)).slice(0, 40).map((x) => ({ ...shape(x, hall), por: who(x.m) })) : [];
+}
 const program = (guild) => cached(halls, guild, 30_000, () => make(guild));
 async function make(guild) {
   const [info, hall] = await Promise.all([discord(`/guilds/${guild}`), hallOf(guild)]);
@@ -49,7 +55,7 @@ const everyone = () => cached(servers, 'todos', 60_000, async () => {
     lists.push(...await Promise.all(guilds.slice(k, k + 8).map(async (g) => {
       const hall = await hallOf(g.id), cuts = hall ? await cutsOf(hall) : [];
       // Fora do próprio servidor aparece só o nome do servidor, nunca o da pessoa.
-      return cuts.map((x) => shape(x, hall)).filter((x) => x.feed).slice(0, EACH).map((x) => ({ ...x, casa: g.name, icone: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.webp?size=96` : null }));
+      return cuts.map((x) => shape(x, hall)).filter((x) => x.feed).slice(0, EACH).map((x) => ({ ...x, ...(x.oficial ? { casa: 'Vortcy', icone: VORTCY } : { casa: g.name, icone: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.webp?size=96` : null }) }));
     }).map((p) => p.catch((e) => { console.error('Feed:', e.message); return []; }))));
   }
   // Os três mais curtidos dos últimos sete dias ganham o selo.
@@ -72,7 +78,11 @@ export function serve(list, nichos = [], every = 5) {
 const DEMO = [[8, 'Isac'], [9, 'Fred'], [7, 'Bia'], [8, 'Caio', 960, 540]].map(([tempo, por, largura = 540, altura = 960], k) => ({ id: `demo${k + 1}`, tempo, por, em: 0, largura, altura, curtidas: [12, 48, 7, 31][k], comentarios: [2, 0, 1, 0][k], nicho: ['engracado', 'jogos', 'podcast', 'musica'][k], patrocinado: k === 2, posicao: [3, 1, undefined, 2][k], reacoes: { riso: 4 + k, fogo: 9 - k, caveira: k, choque: 0 }, casa: `Servidor de exemplo ${k + 1}`, icone: null, chave: '', feed: true, video: `/tv/demo/${k + 1}.mp4`, capa: `/tv/demo/${k + 1}.webp` }));
 
 export { DEMO, program };
-const ready = ({ url, capa, ...x }) => ({ ...x, video: pack(url), capa: capa ? pack(`${capa}${capa.includes('?') ? '&' : '?'}format=webp&width=180&height=320`) : null });
+// fundo: miniatura de poucos pontos. Esticada, já fica borrada, e o celular não precisa borrar nada.
+const ready = ({ url, capa, icone, ...x }) => {
+  const thumb = (long) => { const k = long / Math.max(x.largura || 9, x.altura || 16); return pack(`${capa}${capa.includes('?') ? '&' : '?'}format=webp&width=${Math.max(8, Math.round((x.largura || 9) * k))}&height=${Math.max(8, Math.round((x.altura || 16) * k))}`); };
+  return { ...x, video: pack(url), capa: capa ? thumb(640) : null, fundo: capa ? thumb(40) : null, ...(icone !== undefined && { icone: icone?.startsWith('https:') ? pack(icone) : icone }) };
+};
 export async function GET(request) {
   const q = new URL(request.url).searchParams, instance = q.get('instance') ?? '';
   if (q.has('demo')) return json({ servidor: 'seu servidor', canal: 'cortes-prontos', demo: true, agora: Date.now(), cortes: DEMO });
@@ -82,6 +92,7 @@ export async function GET(request) {
     const at = await place(instance);
     if (!at) return json({ erro: 'fora' }, 403);
     if (q.get('feed') === 'todos') return json({ agora: Date.now(), cortes: serve(await everyone(), (await hallOf(at.guild).catch(() => null))?.nichos).map(ready) });
+    if (q.get('feed') === 'casa') return json({ agora: Date.now(), cortes: (await homeOf(at.guild)).map(ready) });
     const p = await program(at.guild);
     return json({ ...p, agora: Date.now(), cortes: p.cortes.map(ready) });
   } catch (e) {

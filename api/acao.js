@@ -1,20 +1,25 @@
 // Curtir, reagir, comentar e denunciar a partir do feed. Tudo mora na própria mensagem do corte e no tópico dela, então não precisa de banco.
+import { getCache } from '@vercel/functions';
 import { APP, countOf, discord, heart, json, mood, MOODS, open, place, signedUser, token, VALID } from './_discord.js';
 import { clean, read, write } from './_texto.js';
 
+const store = () => getCache({ namespace: 'vortcy-votos' }), VOTES = 60 * 86_400;
 const votes = new Map(), told = new Map(), spoke = new Map(); // memória curta: quem já votou, o que já foi denunciado e o ritmo dos comentários
 let boss;
 const owner = async () => { if (!boss) { const app = await discord('/oauth2/applications/@me'); boss = app.team?.owner_user_id ?? app.owner?.id; } return boss; };
 const trim = (map, max) => { if (map.size > max) map.clear(); };
-// Um voto por conta, quando o Discord assina o pedido. Sem assinatura, a call não vota mais vezes do que tem de gente.
-function vote(key, who, up, people) {
-  const seen = votes.get(key) ?? new Set(), id = who ?? (up ? `n${seen.size}` : [...seen].at(-1));
-  if (up ? seen.has(id) || (!who && seen.size >= people) : !seen.has(id)) return false;
-  if (up) seen.add(id); else seen.delete(id);
-  trim(votes, 5000);
-  votes.set(key, seen);
-  return true;
+// Um pedido por vez em cada corte: dois toques juntos não apagam um ao outro.
+const lines = new Map();
+function turn(id, work) {
+  const mine = (lines.get(id) ?? Promise.resolve()).then(work, work), end = mine.catch(() => {}).then(() => { if (lines.get(id) === end) lines.delete(id); });
+  lines.set(id, end);
+  return mine;
 }
+// Quem já votou fica guardado por 60 dias, então dá para tirar a curtida depois.
+// Um voto por conta quando sabemos quem é. Sem isso, vale o aparelho, e a call não vota mais vezes do que tem de gente.
+// v: número da gravação. Vale sempre a mais nova, porque a memória do Vercel às vezes devolve a anterior.
+async function voters(key) { const now = votes.get(key), kept = await store().get(key).catch(() => null); return (kept?.v ?? 0) > (now?.v ?? 0) ? kept : now ?? { v: 0, l: [] }; }
+async function keep(key, v, l) { const next = { v: v + 1, l: l.slice(-5000) }; trim(votes, 5000); votes.set(key, next); await store().set(key, next, { ttl: VOTES }).catch((e) => console.error('Voto:', e.message)); }
 function pace(key, wait, hour) {
   const now = Date.now(), list = (spoke.get(key) ?? []).filter((t) => now - t < 3_600_000);
   if (list.length >= hour || now - (list.at(-1) ?? 0) < wait) return false;
@@ -37,20 +42,25 @@ export async function POST(request) {
   const b = await request.json().catch(() => null), cut = open(b?.chave), instance = String(b?.instance ?? '');
   if (!cut || !VALID.test(instance)) return json({ erro: 'fora' }, 400);
   try {
-    const at = await place(instance), signed = await signedUser(request);
+    // Comentário leva nome: confere na hora quem está na call.
+    const at = await place(instance, b.acao === 'comentar'), signed = await signedUser(request);
     if (!at || (signed?.guild && signed.guild !== at.guild)) return json({ erro: 'fora' }, 403);
-    const route = `/channels/${cut.channel}/messages/${cut.message}`, id = cut.message, who = signed?.user;
+    const route = `/channels/${cut.channel}/messages/${cut.message}`, id = cut.message, who = signed?.user ?? at.so, eu = /^[\w-]{8,40}$/.test(b.eu ?? '') ? b.eu : 'sem';
     if (b.acao === 'comentarios') return json({ lista: await comments(cut) });
     if (['curtir', 'descurtir', 'reagir'].includes(b.acao)) {
       const kind = b.acao === 'reagir' ? b.tipo : 'curtir', up = b.acao === 'reagir' ? b.liga === true : b.acao === 'curtir';
       if (b.acao === 'reagir' && !MOODS.includes(kind)) return json({ erro: 'fora' }, 400);
-      const m = await discord(route), button = kind === 'curtir' ? heart(m) : mood(m, kind);
-      if (!button) return json({ erro: 'saiu' }, 409);
-      if (!vote(`${who ? '' : instance} ${id} ${kind}`, who, up, at.pessoas)) return json({ total: countOf(button) });
-      const total = Math.max(0, countOf(button) + (up ? 1 : -1));
-      button.label = String(total);
-      await discord(route, { method: 'PATCH', body: { components: m.components } });
-      return json({ total });
+      return await turn(id, async () => {
+        const key = `${id}:${kind}`, [m, { v, l: list }] = await Promise.all([discord(route), voters(key)]), button = kind === 'curtir' ? heart(m) : mood(m, kind), room = `a:${instance}:`, mine = who ? `u:${who}` : `${room}${eu}`;
+        if (!button) return json({ erro: 'saiu' }, 409);
+        const had = list.includes(mine), full = !who && !had && list.filter((x) => x.startsWith(room)).length >= at.pessoas;
+        if (had === up || (up && full)) return json({ total: countOf(button), meu: had });
+        const total = Math.max(0, countOf(button) + (up ? 1 : -1));
+        button.label = String(total);
+        await discord(route, { method: 'PATCH', body: { components: m.components } });
+        await keep(key, v, up ? [...list, mine] : list.filter((x) => x !== mine));
+        return json({ total, meu: up });
+      });
     }
     if (b.acao === 'comentar') {
       const { texto, erro } = clean(b.texto);

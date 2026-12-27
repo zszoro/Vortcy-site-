@@ -4,8 +4,13 @@ import { createHmac, createPublicKey, timingSafeEqual, verify } from 'node:crypt
 export const APP = '1585752587347562559';
 const API = 'https://discord.com/api/v10', HOUR = 3_600_000;
 export const token = () => process.env.DISCORD_TOKEN?.trim();
-export async function discord(route, { method = 'GET', body } = {}) {
+export async function discord(route, { method = 'GET', body } = {}, tries = 2) {
   const res = await fetch(`${API}${route}`, { method, headers: { Authorization: `Bot ${token()}`, ...(body && { 'content-type': 'application/json' }) }, ...(body && { body: JSON.stringify(body) }), signal: AbortSignal.timeout(8000) });
+  // Muita gente curtindo ao mesmo tempo: o Discord pede uma espera curta. Esperar é melhor do que perder a curtida.
+  if (res.status === 429 && tries > 0) {
+    const wait = Number((await res.json().catch(() => null))?.retry_after);
+    if (wait <= 3) { await new Promise((r) => setTimeout(r, wait * 1000 + 50)); return discord(route, { method, body }, tries - 1); }
+  }
   if (!res.ok) throw Object.assign(new Error(`Discord ${res.status}`), { status: res.status });
   return res.json();
 }
@@ -19,15 +24,16 @@ export async function cached(map, key, time, make) {
   map.set(key, { value, until: Date.now() + time });
   return value;
 }
-// Call onde a atividade está aberta de verdade: { guild, pessoas }. null: não existe.
+// Call onde a atividade está aberta de verdade: { guild, pessoas, so }. null: não existe. so: a conta, quando só uma pessoa está com ela aberta.
 const places = new Map();
-export const place = (instance) => cached(places, instance, 60_000, async () => {
+export const place = (instance, now = false) => (now && places.delete(instance), cached(places, instance, 20_000, async () => {
   const x = await discord(`/applications/${APP}/activity-instances/${instance}`);
-  return x.location?.guild_id ? { guild: x.location.guild_id, pessoas: Math.max(1, x.users?.length ?? 1) } : null;
-});
+  const users = x.users ?? [], only = users.length === 1 && /^\d{15,22}$/.test(users[0]) ? users[0] : null;
+  return x.location?.guild_id ? { guild: x.location.guild_id, pessoas: Math.max(1, users.length), so: only } : null;
+}));
 export const VALID = /^[\w-]{8,120}$/;
 // O bot põe esta linha de botões nos cortes dos servidores que entraram no feed. Ela guarda tudo:
-// feed:curtir:<nicho>:<até quando é patrocinado> e feed:r:<reação>. O texto de cada botão é a contagem.
+// feed:curtir:<nicho>:<até quando é patrocinado>:<convite pago>:<v, se foi o próprio Vortcy> e feed:r:<reação>. O texto de cada botão é a contagem.
 export const LIKE = 'feed:curtir', MOODS = ['riso', 'fogo', 'caveira', 'choque'], NICHES = ['engracado', 'jogos', 'podcast', 'musica', 'esporte', 'estudo', 'outros'];
 const all = (m) => (m.components ?? []).flatMap((r) => r.components ?? []);
 export const heart = (m) => all(m).find((c) => c.custom_id?.startsWith(LIKE));
@@ -35,8 +41,9 @@ export const mood = (m, name) => all(m).find((c) => c.custom_id === `feed:r:${na
 export const countOf = (button) => Math.max(0, Number.parseInt(button?.label, 10) || 0);
 export const likesOf = (m) => countOf(heart(m));
 export function markOf(m, now = Date.now()) {
-  const [, , niche, until] = heart(m)?.custom_id.split(':') ?? [];
-  return { nicho: NICHES.includes(niche) ? niche : 'outros', patrocinado: until ? Number.parseInt(until, 36) * 1000 > now : false, reacoes: Object.fromEntries(MOODS.map((x) => [x, mood(m, x)]).filter(([, b]) => b).map(([x, b]) => [x, countOf(b)])) };
+  const [, , niche, until, code, by] = heart(m)?.custom_id.split(':') ?? [], paid = until ? Number.parseInt(until, 36) * 1000 > now : false;
+  // Link de servidor só aparece enquanto o anúncio está pago.
+  return { nicho: NICHES.includes(niche) ? niche : 'outros', patrocinado: paid, ...(paid && /^[\w-]{2,32}$/.test(code ?? '') && { convite: code }), ...(by === 'v' && { oficial: true }), reacoes: Object.fromEntries(MOODS.map((x) => [x, mood(m, x)]).filter(([, b]) => b).map(([x, b]) => [x, countOf(b)])) };
 }
 // Endereço assinado: a página só abre os arquivos que este site listou, e por pouco tempo.
 const sign = (s) => createHmac('sha256', `tv:${token()}`).update(s).digest('base64url').slice(0, 32);
@@ -54,7 +61,7 @@ export function unpack(q, now = Date.now()) {
   const u = q.get('u') ?? '', e = q.get('e') ?? '', s = Buffer.from(q.get('s') ?? ''), good = Buffer.from(sign(`${u}.${e}`));
   if (s.length !== good.length || !timingSafeEqual(s, good) || !(Number(e) > now)) return null;
   const url = new URL(Buffer.from(u, 'base64url').toString());
-  return url.protocol === 'https:' && ['cdn.discordapp.com', 'media.discordapp.net'].includes(url.hostname) && url.pathname.startsWith('/attachments/') ? url.href : null;
+  return url.protocol === 'https:' && ['cdn.discordapp.com', 'media.discordapp.net'].includes(url.hostname) && /^\/(attachments|icons)\//.test(url.pathname) ? url.href : null;
 }
 
 // Quem fez o pedido, assinado pelo Discord (Autenticação de proxy, no portal). null: veio sem assinatura válida.
