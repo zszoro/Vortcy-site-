@@ -5,8 +5,8 @@ import { NICHOS } from './nichos.js';
 const SITE = {
   adicionar: 'https://discord.com/api/oauth2/authorize?client_id=1585752587347562559&scope=bot+applications.commands&permissions=1099783335095',
   contratar: '', // vazio: o botão leva para adicionar o bot
-  valor: 'Preço em breve',
-  obs: 'O valor de lançamento ainda será anunciado.',
+  preco: 'R$ 9,90',
+  obs: 'Com tudo o que você viu nesta página.',
 };
 
 const $ = (id) => document.getElementById(id);
@@ -21,7 +21,8 @@ const erro = (e) => console.warn(e.message);
 
 for (const a of document.querySelectorAll('[data-adicionar]')) Object.assign(a, { href: SITE.adicionar, target: '_blank', rel: 'noopener' });
 for (const a of document.querySelectorAll('[data-contratar]')) Object.assign(a, { href: SITE.contratar || SITE.adicionar, target: '_blank', rel: 'noopener', textContent: SITE.contratar ? 'Contratar no Discord' : 'Adicionar ao Discord' });
-$('valor').textContent = SITE.valor; $('obs').textContent = SITE.obs;
+for (const e of document.querySelectorAll('[data-preco]')) e.textContent = SITE.preco;
+$('valor').textContent = `${SITE.preco} por mês`; $('obs').textContent = SITE.obs;
 
 /* ---------- Palco ---------- */
 const palco = $('inicio');
