@@ -1,12 +1,6 @@
 import { banner, letreiro, luz, mix, paleta, quebra, semAcento, sorteio } from './arte.js';
 import { NICHOS } from './nichos.js';
-
-// Edite aqui: preço, link do bot e quem vende.
-const SITE = {
-  adicionar: 'https://discord.com/api/oauth2/authorize?client_id=1585752587347562559&scope=bot+applications.commands&permissions=1409021242551',
-  preco: 'R$ 9,90',
-  vendedor: '', // nome, CPF ou CNPJ e contato de quem vende. Vazio: a linha não aparece.
-};
+import { SITE } from './dados.js';
 
 const $ = (id) => document.getElementById(id);
 const cria = (tag, props = {}, ...filhos) => { const e = Object.assign(document.createElement(tag), props); e.append(...filhos.filter((f) => f != null)); return e; };
@@ -18,9 +12,6 @@ const nome = () => estado.nome.trim().replace(/\s+/g, ' ') || 'Vortcy Bot';
 const p = () => paleta(estado.cor, estado.brilho);
 const erro = (e) => console.warn(e.message);
 
-for (const a of document.querySelectorAll('[data-testar]')) { Object.assign(a, { href: SITE.adicionar, target: '_blank', rel: 'noopener' }); a.textContent ||= 'Testar 3 dias grátis'; }
-for (const e of document.querySelectorAll('[data-preco]')) e.textContent = SITE.preco;
-if (SITE.vendedor) Object.assign($('vendedor'), { hidden: false, textContent: SITE.vendedor });
 { const [reais, centavos] = SITE.preco.replace('R$', '').trim().split(','); document.querySelector('.reais').textContent = reais; document.querySelector('.centavos').textContent = `,${centavos}`; }
 
 /* ---------- Palco ---------- */

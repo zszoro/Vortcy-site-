@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Assinar o Vortcy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Pague a assinatura do Vortcy no Pix. O bot libera o servidor sozinho.">
+<meta name="theme-color" content="#12061f">
+<meta name="referrer" content="strict-origin">
+<link rel="canonical" href="https://vortcy.tech/assinar">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="preload" href="/fontes/Anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main class="papelada caixa">
+  <a class="marca" href="/">Vortcy</a>
+  <div class="balcao">
+    <div class="pedido">
+      <h1>Assinar o Vortcy</h1>
+      <p id="carregando" role="status">Abrindo o caixa.</p>
+
+      <section id="fechado" hidden>
+        <p class="grande">O pagamento pelo site está fechado agora. Você pode testar 3 dias grátis ou ver a sua assinatura com /assinar, dentro do servidor.</p>
+        <a class="botao" data-testar>Testar 3 dias grátis</a>
+      </section>
+
+      <form id="busca" hidden autocomplete="off" novalidate>
+        <label for="servidor">Qual é o servidor?</label>
+        <p id="ajuda">Cole um convite dele, como discord.gg/abc123.</p>
+        <div class="linha"><span class="campo"><input id="servidor" maxlength="200" placeholder="Link de convite" aria-describedby="ajuda aviso" autocapitalize="none" spellcheck="false" enterkeyhint="search"></span><button class="botao" id="achar">Achar</button></div>
+      </form>
+
+      <p id="aviso" role="alert" hidden></p>
+      <a class="botao" id="adicionar" target="_blank" rel="noopener" hidden>Adicionar e testar 3 dias grátis</a>
+
+      <form id="escolha" hidden>
+        <div class="achado"><img id="icone" alt="" width="56" height="56" hidden><p><b id="nome"></b><button type="button" class="trocar" id="trocar">Trocar servidor</button></p></div>
+        <fieldset><legend>Por quanto tempo?</legend><div class="tempos" id="tempos"></div></fieldset>
+        <button class="botao" id="gerar">Gerar o Pix</button>
+        <p class="miudo">Não renova sozinho. Se você se arrepender em até 7 dias, devolvemos o valor. Ao pagar, você aceita os <a href="/termos">termos de uso</a>.</p>
+      </form>
+
+      <section id="pix" hidden>
+        <p class="grande">Pague <b id="valor"></b> por <span id="tempo"></span> em <b id="destino"></b></p>
+        <div class="cupom">
+          <img id="qr" alt="QR Code do Pix" width="240" height="240">
+          <div>
+            <button class="botao" type="button" id="copiar">Copiar o código Pix</button>
+            <p>No aplicativo do banco, escolha Pix copia e cola. No computador, aponte a câmera do banco para o QR.</p>
+            <p id="espera" role="status"></p>
+          </div>
+        </div>
+        <label for="codigo">Código copia e cola</label>
+        <textarea id="codigo" readonly rows="3"></textarea>
+        <button type="button" class="trocar" id="voltar">Voltar e escolher outro tempo</button>
+      </section>
+
+      <section id="pago" hidden tabindex="-1">
+        <p class="grande"><b>Pagamento confirmado.</b> <span id="fim"></span></p>
+        <p>O bot libera em até 1 minuto e avisa o dono do servidor na DM. Se não chegar, digite /assinar no servidor e aperte Falar com o suporte.</p>
+        <a class="botao" href="https://discord.com/app">Abrir o Discord</a>
+      </section>
+    </div>
+    <img class="caixeiro" src="/img/gorila/busto-640.webp" width="640" height="640" alt="">
+  </div>
+</main>
+<footer><a class="marca" href="/">Vortcy</a><p>O Pix é gerado pelo Mercado Pago. O Vortcy não recebe dados do seu banco.</p><p data-vendedor hidden></p><nav aria-label="Documentos"><a href="/">Início</a><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
+<script type="module" src="/assinar.js"></script>
+</body>
+</html>

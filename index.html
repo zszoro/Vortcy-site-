@@ -26,7 +26,7 @@
   <canvas class="nomao" id="nomao" aria-hidden="true"></canvas>
   <header class="topo">
     <a class="marca" href="#inicio">Vortcy</a>
-    <a class="botao claro" data-testar>Testar grátis</a>
+    <nav><a class="entrar" href="/assinar">Assinar</a><a class="botao claro" data-testar>Testar grátis</a></nav>
   </header>
 </section>
 
@@ -50,7 +50,7 @@
     <div class="oferta">
       <h2>Tudo isso em um bot, por apenas</h2>
       <p class="cartaz"><span class="fala" data-preco></span><span class="cifra" aria-hidden="true">R$</span><span class="reais" aria-hidden="true"></span><span class="resto" aria-hidden="true"><b class="centavos"></b>por mês</span></p>
-      <div class="condicao"><p><b>Os 3 primeiros dias são grátis.</b> O preço é por servidor, com tudo liberado.</p><a class="botao" data-testar></a></div>
+      <div class="condicao"><p><b>Os 3 primeiros dias são grátis.</b> O preço é por servidor, com tudo liberado.</p><a class="botao" data-testar></a><a class="ja" href="/assinar">Já uso o Vortcy e quero pagar</a></div>
     </div>
     <ul class="certos">
       <li>Loja montada do zero</li>
@@ -77,7 +77,7 @@
       <li><h3>Me adiciona no servidor</h3><p>Aperta o botão, escolhe o servidor e autoriza. Os 3 dias grátis começam quando eu entro.</p></li>
       <li><h3>Digita /montar</h3><p>Você diz o que vende, eu mostro a prévia e só crio depois que você confirma: canais, cargos, painéis e arte.</p></li>
       <li><h3>Liga o seu Pix</h3><p>No /painel, você põe o preço, o estoque e a sua conta do Mercado Pago. A partir daí eu cobro e entrego sozinho.</p></li>
-      <li><h3>Gostou? Digita /assinar</h3><p>Eu mando o Pix de <span data-preco></span> ali mesmo e libero mais 30 dias quando ele cai.</p></li>
+      <li><h3>Gostou? Assina</h3><p>Paga o Pix de <span data-preco></span> <a href="/assinar">aqui no site</a> ou digita /assinar no Discord. Eu libero mais 30 dias quando ele cai.</p></li>
     </ol>
     <a class="botao claro" data-testar></a>
   </div>
@@ -124,7 +124,7 @@
 <section class="duvidas" id="duvidas">
   <h2>Antes que você pergunte</h2>
   <div class="colunas">
-    <article><h3>Como eu pago?</h3><p>Com Pix, dentro do Discord. Você digita /assinar, eu mostro o QR e o copia e cola, e libero quando o pagamento cai. Não peço cartão.</p></article>
+    <article><h3>Como eu pago?</h3><p>Com Pix. Dá para pagar <a href="/assinar">aqui no site</a>, colando o convite do servidor, ou digitando /assinar dentro do Discord. Eu libero quando o pagamento cai. Não peço cartão.</p></article>
     <article><h3>E quando os 3 dias acabam?</h3><p>Eu aviso na DM do dono do servidor um dia antes. Se ninguém pagar, eu pauso e não apago nada: canais, cargos, produtos e estoque ficam aí. Pagou, eu volto.</p></article>
     <article><h3>Como eu cancelo?</h3><p>Não pagando o próximo mês. Não existe cobrança automática nem multa. Se você se arrepender em até 7 dias depois de pagar, devolvemos o valor.</p></article>
     <article><h3>Preciso deixar o computador ligado?</h3><p>Não. Eu fico em um servidor próprio, ligado 24 horas.</p></article>
@@ -140,7 +140,7 @@
 </section>
 </main>
 
-<footer><span class="marca">Vortcy</span><p>Bot independente, sem vínculo com o Discord ou o Mercado Pago. Os servidores, produtos e preços da demonstração são exemplos.</p><p id="vendedor" hidden></p><nav aria-label="Documentos"><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
+<footer><span class="marca">Vortcy</span><p>Bot independente, sem vínculo com o Discord ou o Mercado Pago. Os servidores, produtos e preços da demonstração são exemplos.</p><p data-vendedor hidden></p><nav aria-label="Documentos"><a href="/assinar">Assinar</a><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
 <div class="fixo" id="fixo" inert><p><b>3 dias grátis</b> depois <span data-preco></span>/mês</p><a class="botao claro" data-testar>Testar grátis</a></div>
 <script type="module" src="site.js"></script>
 </body>

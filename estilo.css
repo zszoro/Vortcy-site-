@@ -158,19 +158,39 @@ h1{font-size:clamp(27px,3.1vw,46px);line-height:1.14;font-weight:800;letter-spac
 .colunas{columns:3 300px;column-gap:44px;margin-top:34px;max-width:1500px}
 .colunas article{break-inside:avoid;padding-bottom:28px}.colunas h3{font-size:22px;line-height:1.2;font-weight:800;letter-spacing:-.015em;margin-bottom:6px}
 footer{display:flex;flex-wrap:wrap;gap:12px 34px;align-items:center;padding:34px var(--lado) 44px}footer p{flex:1 1 300px;font-size:15px}
-footer nav{display:flex;flex-wrap:wrap;gap:4px 24px}footer a:not(.marca),.papelada a{color:inherit;text-underline-offset:4px}footer nav a{min-height:44px;display:flex;align-items:center}
+footer nav{display:flex;flex-wrap:wrap;gap:4px 24px}footer a:not(.marca),.papelada a:not(.botao){color:inherit;text-underline-offset:4px}footer nav a{min-height:44px;display:flex;align-items:center}
 .fixo{display:none}
 
 /* Termos e privacidade */
-.papelada{color:var(--tinta);background:url(img/papel/lilas.webp);padding:clamp(28px,5vh,56px) var(--lado) 80px}
+.papelada{color-scheme:light;color:var(--tinta);background:url(img/papel/lilas.webp);padding:clamp(28px,5vh,56px) var(--lado) 80px}
 .papelada>*{max-width:68ch}.papelada .marca{color:var(--tinta);display:inline-block;margin-bottom:36px}
 .papelada h1{font:400 clamp(44px,7vw,84px)/1.08 Anton,Impact,sans-serif;letter-spacing:0;text-transform:uppercase;margin-bottom:18px}
 .papelada h2{font:800 24px/1.25 Franklin,Arial,sans-serif;letter-spacing:-.015em;text-transform:none;margin:36px 0 8px}.papelada p+p,.papelada ul{margin-top:10px}.papelada ul{margin-bottom:0;padding-left:22px;display:grid;gap:8px}
+
+.topo nav{display:flex;align-items:center;gap:22px}.entrar{color:#fff;font-weight:700;text-underline-offset:5px;min-height:44px;display:flex;align-items:center}
+.ja{color:inherit;font-weight:700;text-underline-offset:5px;padding:8px 0}.passos a:not(.botao),.colunas a{color:inherit;text-underline-offset:4px}
+
+/* Caixa: pagar a assinatura */
+.caixa{padding-bottom:0}.caixa>*{max-width:none}.balcao{display:grid;grid-template-columns:minmax(0,600px) minmax(0,1fr);gap:0 5vw;align-items:end;min-height:min(760px,calc(100svh - 150px))}
+.pedido{align-self:start;padding-bottom:70px}.pedido p{font-size:17px}.pedido .grande{font-size:22px;line-height:1.35;margin-bottom:20px;overflow-wrap:anywhere}
+.pedido label,.pedido legend{font-weight:800;font-size:20px;letter-spacing:-.01em;padding:0}.pedido form{margin-top:24px}
+.pedido .campo{padding:0}.pedido .campo input{padding:16px}.pedido .linha{margin-top:12px}.pedido .botao{min-height:60px;font-size:19px;padding-inline:30px}.botao:disabled{opacity:.6;cursor:default}
+#aviso{margin:18px 0;padding:14px 18px;background:var(--tinta);color:#fff;border-radius:3px;font-weight:600}
+.achado{display:flex;gap:16px;align-items:center;margin-bottom:26px}.achado img{border-radius:3px;background:#fff}.achado b{display:block;font-size:26px;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
+.trocar{border:0;background:none;padding:10px 0;min-height:44px;font-weight:600;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+fieldset{border:0;margin:0 0 22px;padding:0}.tempos{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.tempos label{position:relative;display:grid;gap:2px;padding:18px 20px;background:#fff;border-radius:3px;cursor:pointer;font-weight:500}.tempos b{font-size:22px}.tempos span{white-space:nowrap;font:400 clamp(32px,9vw,40px)/1.1 Anton,Impact,sans-serif;color:var(--roxo)}
+.tempos input{position:absolute;right:16px;top:20px;width:22px;height:22px;margin:0;accent-color:var(--roxo)}.tempos label:has(:checked){box-shadow:inset 0 0 0 4px var(--tinta)}
+.pedido .miudo{font-size:15px;margin-top:16px;max-width:52ch}
+.cupom{display:grid;grid-template-columns:240px minmax(0,1fr);gap:24px;align-items:center;margin-bottom:22px}.cupom img{width:240px;height:240px;background:#fff;border-radius:3px;padding:8px}.cupom p{font-size:16px;margin-top:12px}#espera{font-weight:700;font-variant-numeric:tabular-nums}
+textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:0;border-radius:3px;background:#fff;color:var(--tinta);font:500 15px/1.4 Franklin,Arial,sans-serif;resize:none;overflow-wrap:anywhere}
+#pago{outline:0}#pago .botao{margin-top:22px}.caixeiro{width:min(100%,620px);height:auto;justify-self:end;margin-bottom:0;align-self:end}
 
 @media(max-width:820px){
   .palco{--a:clamp(400px,calc(100svh - 300px),640px);--l:min(118vw,calc(var(--a)*.86))}.chefe{right:auto;left:50%;margin-left:calc(var(--l)*-.5)}
   .topo{padding-block:12px}.nomao{top:74px;bottom:auto;width:calc(100vw - 2*var(--lado) + 16px);height:calc(var(--a) - 84px - var(--l)*.585)}
   .abre{grid-template-columns:minmax(0,1fr);padding-top:8px}.agir .botao{justify-self:stretch}
+  .balcao{grid-template-columns:minmax(0,1fr);min-height:0}.caixeiro{display:none}.pedido .botao{width:100%}.cupom{grid-template-columns:minmax(0,1fr)}.cupom img{order:1;justify-self:center}.topo nav{gap:16px}
   .linha{flex-wrap:wrap}.campo{flex:1 1 calc(100% - 70px)}.linha .botao{flex:1 1 100%;order:3}
   .nichos{flex-wrap:nowrap;overflow-x:auto;margin-inline:calc(-1*var(--lado));padding-inline:var(--lado);scrollbar-width:none}.nichos button{flex:none}
   .tudo{grid-template-columns:minmax(0,1fr)}.cartaz{font-size:min(58vw,330px)}.oferta,.condicao{justify-items:stretch}.certos{font-size:20px}
