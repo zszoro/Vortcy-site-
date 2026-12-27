@@ -17,7 +17,7 @@ const world = {
   '/channels/30/messages?limit=60': [cut('301', '24')], '/channels/40/messages?limit=60': [cut('401', '24')],
   '/channels/20/messages/201': cut('201', '24'), '/channels/10/messages/103': cut('103', '25', { components: [] }),
   [`/applications/${APP}/activity-instances/i-boa-12345`]: { location: { guild_id: '1' }, users: ['u1', 'u2'] },
-  '/oauth2/applications/@me': { owner: { id: 'dono' } }, '/users/@me/channels': { id: '99' }, '/channels/99/messages': {},
+  '/users/@me/channels': { id: '99' }, '/channels/99/messages': {},
 };
 const sent = [];
 globalThis.fetch = async (url, o = {}) => {
@@ -66,7 +66,7 @@ test('denúncia: vai uma vez para o dono do bot, com o botão de tirar', async (
   await post({ acao: 'denunciar', chave });
   const made = sent.slice(before);
   assert.deepEqual(made.map((x) => x[1]), ['/users/@me/channels', '/channels/99/messages']);
-  assert.equal(made[0][2].recipient_id, 'dono');
+  assert.equal(made[0][2].recipient_id, '1463912681500311695');
   assert.match(JSON.stringify(made[1][2]), /feed:tirar:20:201/);
 });
 
