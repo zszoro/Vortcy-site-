@@ -26,10 +26,18 @@ export const place = (instance) => cached(places, instance, 60_000, async () => 
   return x.location?.guild_id ? { guild: x.location.guild_id, pessoas: Math.max(1, x.users?.length ?? 1) } : null;
 });
 export const VALID = /^[\w-]{8,120}$/;
-// O bot põe este botão nos cortes dos servidores que entraram no feed. O número é a contagem de curtidas.
-export const LIKE = 'feed:curtir';
-export const heart = (m) => (m.components ?? []).flatMap((r) => r.components ?? []).find((c) => c.custom_id === LIKE);
-export const likesOf = (m) => Math.max(0, Number.parseInt(heart(m)?.label, 10) || 0);
+// O bot põe esta linha de botões nos cortes dos servidores que entraram no feed. Ela guarda tudo:
+// feed:curtir:<nicho>:<até quando é patrocinado> e feed:r:<reação>. O texto de cada botão é a contagem.
+export const LIKE = 'feed:curtir', MOODS = ['riso', 'fogo', 'caveira', 'choque'], NICHES = ['engracado', 'jogos', 'podcast', 'musica', 'esporte', 'estudo', 'outros'];
+const all = (m) => (m.components ?? []).flatMap((r) => r.components ?? []);
+export const heart = (m) => all(m).find((c) => c.custom_id?.startsWith(LIKE));
+export const mood = (m, name) => all(m).find((c) => c.custom_id === `feed:r:${name}`);
+export const countOf = (button) => Math.max(0, Number.parseInt(button?.label, 10) || 0);
+export const likesOf = (m) => countOf(heart(m));
+export function markOf(m, now = Date.now()) {
+  const [, , niche, until] = heart(m)?.custom_id.split(':') ?? [];
+  return { nicho: NICHES.includes(niche) ? niche : 'outros', patrocinado: until ? Number.parseInt(until, 36) * 1000 > now : false, reacoes: Object.fromEntries(MOODS.map((x) => [x, mood(m, x)]).filter(([, b]) => b).map(([x, b]) => [x, countOf(b)])) };
+}
 // Endereço assinado: a página só abre os arquivos que este site listou, e por pouco tempo.
 const sign = (s) => createHmac('sha256', `tv:${token()}`).update(s).digest('base64url').slice(0, 32);
 // Corte assinado: só dá para curtir ou denunciar o que este site listou.

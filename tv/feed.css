@@ -15,6 +15,10 @@ nav{position:fixed;z-index:3;inset:0 0 auto;padding:var(--topo) 8px 26px;backgro
 nav>*{pointer-events:auto;min-height:44px;display:grid;place-items:center;font-weight:700;color:#ffffffc4;text-decoration:none;box-shadow:inset 0 0 0 transparent}
 nav [aria-pressed=true]{color:#fff;box-shadow:inset 0 -3px var(--lilas)}
 nav>:hover{color:#fff}
+#nichos{position:fixed;z-index:3;inset:calc(var(--topo) + 48px) 0 auto;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 14px;justify-content:safe center}
+#nichos::-webkit-scrollbar{display:none}
+#nichos button{flex:none;min-height:36px;padding:4px 14px;border-radius:18px;background:#0007;font-weight:700;font-size:14px;color:#ffffffe0}
+#nichos [aria-pressed=true]{background:#fff;color:#16050b}
 #fila{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 #fila::-webkit-scrollbar{display:none}
 .corte{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;overflow:hidden}
@@ -27,9 +31,19 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;grid-a
 .corte.pausado .parado{opacity:1}
 .base{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:end;gap:14px;padding:70px 14px var(--pe);background:linear-gradient(#0000,#000a);pointer-events:none}
 .base>*{pointer-events:auto}
-.casa{flex:1;display:flex;align-items:center;gap:10px;font-weight:800;overflow-wrap:anywhere}
+.casa{flex:1;font-weight:800;overflow-wrap:anywhere}
+.quem,.casa:not(:has(.quem)){display:flex;align-items:center;gap:10px}
 .casa small{display:block;font-weight:500;font-size:14px;color:#ffffffd0}
 .icone{flex:none;width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--vinho);display:grid;place-items:center;font-weight:800}
+/* Avisos em cima do nome: patrocinado e destaque da semana */
+.selos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
+.selos span{padding:3px 10px;border-radius:6px;font-size:13px;font-weight:800;background:#fff;color:#16050b}
+.selos .premio{background:#ffd24a}
+.humor{display:flex;gap:4px;margin-top:10px}
+.humor button{display:flex;align-items:center;gap:5px;min-height:40px;padding:4px 9px;border-radius:20px;background:#0006;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
+.humor img{width:24px;height:24px}
+.humor [aria-pressed=true]{background:var(--lilas);color:#16050b}
+.humor button:active img{transform:scale(1.25)}
 .lado{display:grid;gap:14px;justify-items:center}
 .lado button{min-width:48px;min-height:48px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
 .lado svg{width:32px;height:32px;fill:#fff;filter:drop-shadow(0 1px 5px #000a)}
@@ -40,13 +54,30 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;grid-a
 .estouro{position:absolute;width:96px;height:96px;margin:-48px;fill:#ff4d6d;pointer-events:none;animation:estouro .7s ease-out forwards}
 @keyframes estouro{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
 #som,.aviso button,dialog button{min-height:44px;padding:8px 18px;border-radius:8px;background:var(--lilas);color:#120610;font-weight:800}
-#som{position:fixed;z-index:3;left:50%;translate:-50%;top:calc(var(--topo) + 56px);box-shadow:0 8px 30px #000a}
+#som{position:fixed;z-index:3;left:50%;translate:-50%;top:calc(var(--topo) + 98px);box-shadow:0 8px 30px #000a}
 #som:hover,.aviso button:hover{background:#fff}
 .aviso{display:none;position:fixed;inset:0;place-content:center;justify-items:center;gap:12px;padding:80px 24px 24px;text-align:center}
 .aviso p{max-width:44ch;color:#ffffffd8}
 body:not([data-tela=no-ar]) .aviso{display:grid}
 body:not([data-tela=no-ar]) :is(#fila,#som){display:none}
-body:is([data-tela=fora],[data-tela=desligada],[data-tela=abrindo]) nav{display:none}
+body:is([data-tela=fora],[data-tela=desligada],[data-tela=abrindo]) :is(nav,#nichos){display:none}
+#conversa{width:min(460px,100vw);max-width:none;height:min(62vh,560px);margin:auto auto 0;border-radius:16px 16px 0 0;padding:16px;flex-direction:column;gap:10px}
+#conversa[open]{display:flex}
+#conversa header{display:flex;justify-content:space-between;align-items:center}
+#conversa h2{margin:0}
+#conversa header button{min-width:44px;background:none;color:#fff;font-size:18px}
+#falas{flex:1;overflow-y:auto;list-style:none;margin:0;padding:0;display:grid;align-content:start;gap:14px}
+#falas li{display:grid;grid-template-columns:1fr auto;gap:2px 10px;overflow-wrap:anywhere}
+#falas b small{font-weight:500;font-size:13px;color:#ffffffb0;margin-left:6px}
+#falas p{grid-column:1;margin:0}
+#falas button{grid-area:1/2/3/3;min-width:44px;min-height:44px;padding:0;background:none;display:grid;place-items:center}
+#falas svg{width:18px;height:18px;fill:#ffffff90}
+#falar{display:flex;gap:8px;margin:0}
+#fala{flex:1;min-height:44px;border:0;border-radius:8px;padding:8px 14px;background:#ffffff1c;color:#fff;font:inherit}
+#fala::placeholder{color:#ffffffb0}
+#fala-aviso{font-size:13px;color:#ffffffc0}
+#fala-aviso.ruim{color:#ffb3c0;font-weight:700}
+@media (min-aspect-ratio:1/1) and (min-width:900px){#conversa{margin:auto 0 auto auto;height:100vh;max-height:none;border-radius:16px 0 0 16px}}
 dialog{max-width:min(420px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:#2a0c17;color:#fff}
 dialog::backdrop{background:#000a}
 dialog h2{font-size:26px;margin-bottom:8px}
@@ -59,5 +90,5 @@ dialog button:not(.forte){background:#ffffff24;color:#fff}
   .corte:not(.deitado) .lado{position:absolute;left:calc(100% + 14px);bottom:var(--pe)}
 }
 /* Janelinha do Discord: só o vídeo */
-@media (max-height:300px),(max-width:260px){nav,#som,.base{display:none}.quadro,.deitado .quadro{width:100%;height:100%;aspect-ratio:auto}}
+@media (max-height:300px),(max-width:260px){nav,#nichos,#som,.base{display:none}.quadro,.deitado .quadro{width:100%;height:100%;aspect-ratio:auto}}
 @media (prefers-reduced-motion:reduce){.estouro{animation-duration:.01s}.lado button:active svg{transform:none}}

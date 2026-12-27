@@ -1,6 +1,6 @@
 // Lista dos cortes. Só responde para uma call onde a atividade está mesmo aberta.
 // Sem feed: os cortes daquele servidor. feed=todos: os cortes dos servidores que entraram no feed.
-import { APP, cached, discord, heart, json, likesOf, pack, place, seal, token, VALID } from './_discord.js';
+import { APP, cached, discord, heart, json, likesOf, markOf, NICHES, pack, place, seal, token, VALID } from './_discord.js';
 
 const plain = (s) => s.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase().replace(/[^a-z-]/g, '').replace(/^-+|-+$/g, '');
 const HALL = /^(cortes|clipes)-(prontos|publicados)$/, VIEW = 1024n, SERVERS = 40, EACH = 15;
@@ -18,13 +18,15 @@ const measure = (a) => cached(lengths, a.id, 24 * 3_600_000, async () => {
   return res.ok ? lengthOf(Buffer.from(await res.arrayBuffer())) : 0;
 }).catch(() => 0);
 
+// O servidor escolhe os nichos no /painel, e o bot escreve no tópico do canal. Vazio: todos.
+export const wants = (topic) => { const list = /nichos do feed:([^\n]*)/i.exec(topic ?? '')?.[1].split(',').map(plain).map((x) => NICHES.find((n) => x.startsWith(n.slice(0, 5)))).filter(Boolean) ?? []; return list; };
 // Canal que nem todo mundo vê, ou marcado como adulto, não passa.
 const hallOf = (guild) => cached(rooms, guild, 5 * 60_000, async () => {
   const c = (await discord(`/guilds/${guild}/channels`)).find((x) => x.type === 0 && HALL.test(plain(x.name)) && !x.nsfw && !(BigInt(x.permission_overwrites?.find((o) => o.id === guild)?.deny ?? 0) & VIEW));
-  return c ? { id: c.id, name: c.name } : null;
+  return c ? { id: c.id, name: c.name, nichos: wants(c.topic) } : null;
 });
 const cutsOf = (hall) => cached(posts, hall.id, 30_000, async () => (await discord(`/channels/${hall.id}/messages?limit=60`)).filter((m) => m.author?.id === APP).flatMap((m) => (m.attachments ?? []).filter((a) => /^video\//.test(a.content_type ?? '')).slice(0, 1).map((a) => ({ a, m }))));
-const shape = ({ a, m }, hall) => ({ id: a.id, em: Date.parse(m.timestamp), largura: a.width, altura: a.height, url: a.url, capa: a.proxy_url, chave: seal(hall.id, m.id), curtidas: likesOf(m), feed: Boolean(heart(m)) });
+const shape = ({ a, m }, hall) => ({ id: a.id, em: Date.parse(m.timestamp), largura: a.width, altura: a.height, url: a.url, capa: a.proxy_url, chave: seal(hall.id, m.id), curtidas: likesOf(m), comentarios: m.thread?.message_count ?? 0, feed: Boolean(heart(m)), ...markOf(m) });
 const who = (m) => m.mentions?.[0]?.global_name ?? m.mentions?.[0]?.username ?? '';
 
 const program = (guild) => cached(halls, guild, 30_000, () => make(guild));
@@ -50,11 +52,24 @@ const everyone = () => cached(servers, 'todos', 60_000, async () => {
       return cuts.map((x) => shape(x, hall)).filter((x) => x.feed).slice(0, EACH).map((x) => ({ ...x, casa: g.name, icone: g.icon ? `https://cdn.discordapp.com/icons/${g.id}/${g.icon}.webp?size=96` : null }));
     }).map((p) => p.catch((e) => { console.error('Feed:', e.message); return []; }))));
   }
+  // Os três mais curtidos dos últimos sete dias ganham o selo.
+  const week = Date.now() - 7 * 86_400_000;
+  lists.flat().filter((c) => c.em > week && c.curtidas > 0).sort((a, b) => b.curtidas - a.curtidas || a.em - b.em).slice(0, 3).forEach((c, k) => { c.posicao = k + 1; });
   return weave(lists);
 });
+// Tira o que o servidor não quer e repete os patrocinados no meio, um a cada cinco, sempre com o aviso.
+export function serve(list, nichos = [], every = 5) {
+  const fit = list.filter((c) => !nichos.length || nichos.includes(c.nicho)), ads = fit.filter((c) => c.patrocinado), out = [];
+  fit.forEach((c, k) => {
+    out.push(c);
+    const ad = ads.length && (k + 1) % every === 0 ? ads[Math.floor(k / every) % ads.length] : null;
+    if (ad && !out.slice(-every).some((x) => (x.corte ?? x.id) === ad.id) && fit[k + 1]?.id !== ad.id) out.push({ ...ad, id: `${ad.id}-${k}`, corte: ad.id });
+  });
+  return out;
+}
 
 // Demonstração aberta em qualquer navegador: cortes de exemplo, feitos com a arte do próprio bot.
-const DEMO = [[8, 'Isac'], [9, 'Fred'], [7, 'Bia'], [8, 'Caio', 960, 540]].map(([tempo, por, largura = 540, altura = 960], k) => ({ id: `demo${k + 1}`, tempo, por, em: 0, largura, altura, curtidas: [12, 48, 7, 31][k], casa: `Servidor de exemplo ${k + 1}`, icone: null, chave: '', feed: true, video: `/tv/demo/${k + 1}.mp4`, capa: `/tv/demo/${k + 1}.webp` }));
+const DEMO = [[8, 'Isac'], [9, 'Fred'], [7, 'Bia'], [8, 'Caio', 960, 540]].map(([tempo, por, largura = 540, altura = 960], k) => ({ id: `demo${k + 1}`, tempo, por, em: 0, largura, altura, curtidas: [12, 48, 7, 31][k], comentarios: [2, 0, 1, 0][k], nicho: ['engracado', 'jogos', 'podcast', 'musica'][k], patrocinado: k === 2, posicao: [3, 1, undefined, 2][k], reacoes: { riso: 4 + k, fogo: 9 - k, caveira: k, choque: 0 }, casa: `Servidor de exemplo ${k + 1}`, icone: null, chave: '', feed: true, video: `/tv/demo/${k + 1}.mp4`, capa: `/tv/demo/${k + 1}.webp` }));
 
 export { DEMO, program };
 const ready = ({ url, capa, ...x }) => ({ ...x, video: pack(url), capa: capa ? pack(`${capa}${capa.includes('?') ? '&' : '?'}format=webp&width=180&height=320`) : null });
@@ -66,7 +81,7 @@ export async function GET(request) {
   try {
     const at = await place(instance);
     if (!at) return json({ erro: 'fora' }, 403);
-    if (q.get('feed') === 'todos') return json({ agora: Date.now(), cortes: (await everyone()).map(ready) });
+    if (q.get('feed') === 'todos') return json({ agora: Date.now(), cortes: serve(await everyone(), (await hallOf(at.guild).catch(() => null))?.nichos).map(ready) });
     const p = await program(at.guild);
     return json({ ...p, agora: Date.now(), cortes: p.cortes.map(ready) });
   } catch (e) {

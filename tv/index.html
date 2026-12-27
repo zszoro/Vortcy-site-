@@ -13,6 +13,7 @@
   <button type="button" data-feed="casa" aria-pressed="false">Do servidor</button>
   <a id="junto" href="/tv/junto.html">Assistir junto</a>
 </nav>
+<div id="nichos" role="group" aria-label="O que você quer ver"></div>
 <main id="fila" tabindex="0" aria-label="Cortes. Deslize ou use as setas."></main>
 <button id="som" type="button" hidden>Ligar o som</button>
 <section class="aviso" role="status">
@@ -24,6 +25,12 @@
   <h2>Denunciar este corte?</h2>
   <p>Ele some da sua tela agora, e o dono do bot recebe para conferir.</p>
   <form method="dialog"><button value="sim" class="forte">Denunciar</button><button value="nao">Voltar</button></form>
+</dialog>
+<dialog id="conversa" aria-labelledby="conversa-titulo">
+  <header><h2 id="conversa-titulo">Comentários</h2><button type="button" id="conversa-fechar" aria-label="Fechar">✕</button></header>
+  <ol id="falas"></ol>
+  <form id="falar"><input id="fala" maxlength="140" autocomplete="off" placeholder="Comente algo" aria-label="Seu comentário"><button class="forte">Enviar</button></form>
+  <p id="fala-aviso" role="status">Todos os servidores do feed veem o que você escrever.</p>
 </dialog>
 <script type="module" src="/tv/feed.js"></script>
 </body>

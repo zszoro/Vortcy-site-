@@ -38,10 +38,10 @@ test('feed: um de cada servidor por vez; fora quem não ligou, canal fechado, ad
 
 test('curtir: conta no botão do corte, até o número de pessoas na call, e volta atrás', async () => {
   const chave = seal('20', '201');
-  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { curtidas: 4 }]);
-  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { curtidas: 5 }]);
-  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { curtidas: 5 }]); // só duas pessoas
-  assert.deepEqual(await post({ acao: 'descurtir', chave }), [200, { curtidas: 4 }]);
+  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { total: 4 }]);
+  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { total: 5 }]);
+  assert.deepEqual(await post({ acao: 'curtir', chave }), [200, { total: 5 }]); // só duas pessoas
+  assert.deepEqual(await post({ acao: 'descurtir', chave }), [200, { total: 4 }]);
   assert.equal((await post({ acao: 'curtir', chave: seal('10', '103') }))[0], 409); // saiu do feed
 });
 
@@ -62,4 +62,58 @@ test('denúncia: vai uma vez para o dono do bot, com o botão de tirar', async (
   assert.deepEqual(made.map((x) => x[1]), ['/users/@me/channels', '/channels/99/messages']);
   assert.equal(made[0][2].recipient_id, 'dono');
   assert.match(JSON.stringify(made[1][2]), /feed:tirar:20:201/);
+});
+
+// ---------- nichos, reações, comentários e patrocinado ----------
+const { heart, markOf } = await import('../api/_discord.js'), { serve, wants } = tv, { clean, read, write } = await import('../api/_texto.js');
+const full = (niche, until = '') => [{ type: 1, components: [{ type: 2, label: '3', custom_id: `feed:curtir:${niche}${until && `:${until}`}` }, { type: 2, label: '2', custom_id: 'feed:r:riso', emoji: { id: '9', name: 'riso' } }] }];
+
+test('marca do corte: nicho, patrocínio com fim, reações; botão antigo continua valendo', () => {
+  const soon = Math.floor(Date.now() / 1000 + 60).toString(36), past = Math.floor(Date.now() / 1000 - 60).toString(36);
+  assert.deepEqual(markOf({ components: full('jogos', soon) }), { nicho: 'jogos', patrocinado: true, reacoes: { riso: 2 } });
+  assert.equal(markOf({ components: full('jogos', past) }).patrocinado, false);
+  assert.deepEqual(markOf({ components: like(1) }), { nicho: 'outros', patrocinado: false, reacoes: {} });
+  assert.equal(heart({ components: full('x') }).label, '3');
+});
+
+test('servidor escolhe os nichos; patrocinado entra um a cada cinco, sem repetir colado e só no nicho dele', () => {
+  assert.deepEqual(wants('Os melhores cortes.\nNichos do feed: Jogos, Música'), ['jogos', 'musica']);
+  assert.deepEqual([wants(''), wants(null), wants('nada')], [[], [], []]);
+  const list = Array.from({ length: 14 }, (_, k) => ({ id: `c${k}`, nicho: k % 2 ? 'jogos' : 'estudo', patrocinado: k === 1 })), all = serve(list);
+  assert.deepEqual(all.filter((c) => c.corte).map((c) => c.corte), ['c1']); // no quinto lugar ele tinha acabado de passar
+  assert.equal(all.length, 15);
+  const study = serve(list, ['estudo']);
+  assert.ok(study.every((c) => c.nicho === 'estudo') && study.length === 7);
+});
+
+test('texto do comentário: sem link, telefone, marcação nem ofensa; nada escapa da formatação', () => {
+  for (const bad of ['', 'x'.repeat(141), 'entra em site.com', 'discord.gg/abc', '@everyone oi', '<@123> oi', 'me chama 11 98888-7777', 'seu v1ad0', 's e'.repeat(0) + 'vai se matar']) assert.ok(clean(bad).erro, bad);
+  assert.equal(clean('  muito   bom \u200b!').texto, 'muito bom !');
+  const raw = write('**Isac** `x`', 'Loja > *top*', 'a_b [link](x) \\ fim');
+  assert.deepEqual(read(raw), { nome: '**Isac** `x`', casa: 'Loja > *top*', texto: 'a_b [link](x) \\ fim' });
+  assert.equal(read('conversa solta'), null);
+});
+
+test('reagir e comentar: conta na mensagem, abre o tópico, assina com o servidor e respeita o ritmo', async () => {
+  const chave = seal('20', '201'), r = '/channels/20/messages/201';
+  world[r] = cut('201', '24', { components: full('jogos') });
+  world['/guilds/1'] = { name: 'Alfa' };
+  world[`${r}/threads`] = { id: '201' };
+  world['/channels/201/messages'] = {};
+  assert.deepEqual(await post({ acao: 'reagir', tipo: 'riso', liga: true, chave }), [200, { total: 3 }]);
+  assert.equal((await post({ acao: 'reagir', tipo: 'inventado', liga: true, chave }))[0], 400);
+  assert.equal(world[r].components[0].components[1].emoji.id, '9');
+  assert.deepEqual(await post({ acao: 'comentarios', chave }), [200, { lista: [] }]);
+  world['/channels/201/messages?limit=60'] = [
+    { id: '3', author: { id: 'membro' }, timestamp: '2026-12-26T18:02:00Z', content: 'papo do servidor' },
+    { id: '2', author: { id: APP }, timestamp: '2026-12-26T18:01:00Z', content: write('Alguém', 'Alfa', 'brabo') },
+  ];
+  const before = sent.length, [code, out] = await post({ acao: 'comentar', texto: 'brabo', chave });
+  assert.equal(code, 200);
+  assert.deepEqual(out.lista.map((x) => [x.nome, x.casa, x.texto]), [['Alguém', 'Alfa', 'brabo']]); // conversa do servidor não sai dele
+  assert.deepEqual(sent.slice(before).map((x) => x[1]), [`${r}/threads`, '/channels/201/messages']);
+  assert.deepEqual(sent.at(-1)[2].allowed_mentions, { parse: [] });
+  assert.equal((await post({ acao: 'comentar', texto: 'de novo', chave }))[0], 429);
+  assert.match((await post({ acao: 'comentar', texto: 'olha site.com', chave }))[1].aviso, /link/);
+  await post({ acao: 'denunciar', comentario: '1234567890123456', chave });
 });
