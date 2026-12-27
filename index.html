@@ -14,30 +14,30 @@
 <meta property="og:image" content="https://vortcy.tech/img/capa.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="img/icone.png" type="image/png">
-<link rel="preload" href="img/gorila/busto.webp" as="image" imagesrcset="img/gorila/busto-640.webp 640w, img/gorila/busto.webp 1024w" imagesizes="(max-width:820px) 128vw, 74vw">
+<link rel="preload" href="img/gorila/corpo.webp" as="image" imagesrcset="img/gorila/corpo-640.webp 640w, img/gorila/corpo.webp 1024w" imagesizes="(max-width:820px) 118vw, 74vw">
+<link rel="preload" href="img/gorila/cabeca.webp" as="image" imagesrcset="img/gorila/cabeca-640.webp 640w, img/gorila/cabeca.webp 1024w" imagesizes="(max-width:820px) 118vw, 74vw">
 <link rel="preload" href="fontes/Anton.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="estilo.css">
+<link rel="stylesheet" href="animacao.css">
+<script>/* Sem isto, a página aparece pronta e parada. */
+(function(h){try{if(localStorage.getItem('parado'))h.classList.add('parado')}catch(e){}if(!h.classList.contains('parado')&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&'IntersectionObserver'in window){h.classList.add('anima');setTimeout(function(){if(!window.vivo)h.classList.remove('anima')},5000)}})(document.documentElement)</script>
 </head>
 <body>
 <main>
+<div class="abertura">
 <section class="palco" id="inicio">
   <canvas class="cena" id="cena" aria-hidden="true"></canvas>
-  <div class="chefe" id="chefe"><img src="img/gorila/busto.webp" srcset="img/gorila/busto-640.webp 640w, img/gorila/busto.webp 1024w" sizes="(max-width:820px) 128vw, 74vw" width="1024" height="1024" alt="O gorila do Vortcy, de terno e chapéu"><i class="olho"></i><i class="olho"></i></div>
+  <div class="chefe gorila" id="chefe"><div class="respira"><img class="corpo" src="img/gorila/corpo.webp" srcset="img/gorila/corpo-640.webp 640w, img/gorila/corpo.webp 1024w" sizes="(max-width:820px) 118vw, 74vw" width="1024" height="1024" alt="O gorila do Vortcy, de terno e chapéu"><div class="testa"><div class="cabeca"><img src="img/gorila/cabeca.webp" srcset="img/gorila/cabeca-640.webp 640w, img/gorila/cabeca.webp 1024w" sizes="(max-width:820px) 118vw, 74vw" width="1024" height="1024" alt=""><img class="palpebra" src="img/gorila/palpebra.webp" srcset="img/gorila/palpebra-640.webp 640w, img/gorila/palpebra.webp 1024w" sizes="(max-width:820px) 118vw, 74vw" width="1024" height="1024" alt=""><i class="olho"></i><i class="olho"></i></div><div class="chapeu"><div class="copa"><img src="img/gorila/chapeu.webp" srcset="img/gorila/chapeu-640.webp 640w, img/gorila/chapeu.webp 1024w" sizes="(max-width:820px) 118vw, 74vw" width="1024" height="1024" alt=""></div></div></div></div></div>
   <canvas class="nomao" id="nomao" aria-hidden="true"></canvas>
   <header class="topo">
     <a class="marca" href="#inicio">Vortcy</a>
-    <nav><a class="entrar" href="/assinar">Assinar</a><a class="botao claro" data-testar>Testar grátis</a></nav>
+    <a class="botao claro" data-testar>Testar grátis</a>
   </header>
 </section>
 
 <div class="folha">
-  <section class="abre" id="abre">
-    <h1>Eu monto seu servidor de Discord, vendo no Pix e cuido do resto</h1>
-    <div class="agir"><a class="botao" data-testar></a><p><b>Sem cartão.</b> Depois, <span data-preco></span> por mês no Pix, se você quiser continuar.</p></div>
-  </section>
-
   <form class="comando" id="comando" autocomplete="off">
-    <h2 class="convite">Quer ver antes? Escreve o nome da loja que eu monto aqui</h2>
+    <h1>Escreve o nome aí que eu monto o servidor</h1>
     <div class="linha">
       <label class="campo"><span>/montar</span><input id="nome" maxlength="18" placeholder="Nome da sua loja" aria-label="Nome da sua loja" enterkeyhint="go"></label>
       <label class="cor" title="Trocar a cor"><input type="color" id="cor" value="#6a1ee0" aria-label="Cor do servidor"></label>
@@ -50,7 +50,9 @@
     <div class="oferta">
       <h2>Tudo isso em um bot, por apenas</h2>
       <p class="cartaz"><span class="fala" data-preco></span><span class="cifra" aria-hidden="true">R$</span><span class="reais" aria-hidden="true"></span><span class="resto" aria-hidden="true"><b class="centavos"></b>por mês</span></p>
-      <div class="condicao"><p><b>Os 3 primeiros dias são grátis.</b> O preço é por servidor, com tudo liberado.</p><a class="botao" data-testar></a><a class="ja" href="/assinar">Já uso o Vortcy e quero pagar</a></div>
+      <p class="condicao">Os 3 primeiros dias são grátis, sem cartão. O preço é por servidor.</p>
+      <a class="botao" data-testar></a>
+      <a class="ja" href="/assinar">Já uso e quero pagar</a>
     </div>
     <ul class="certos">
       <li>Loja montada do zero</li>
@@ -68,20 +70,7 @@
     </ul>
   </section>
 </div>
-
-<section class="passos" id="como">
-  <figure class="tela"><video id="video" controls playsinline preload="none" poster="img/video/dar-cargo.webp" width="720" height="1280" aria-label="Vídeo: o Vortcy dá e tira um cargo a pedido"><source src="img/video/dar-cargo.mp4" type="video/mp4"></video><figcaption>Gravação real, com trechos acelerados. Narração feita com IA.</figcaption></figure>
-  <div>
-    <h2>Do convite à primeira venda</h2>
-    <ol>
-      <li><h3>Me adiciona no servidor</h3><p>Aperta o botão, escolhe o servidor e autoriza. Os 3 dias grátis começam quando eu entro.</p></li>
-      <li><h3>Digita /montar</h3><p>Você diz o que vende, eu mostro a prévia e só crio depois que você confirma: canais, cargos, painéis e arte.</p></li>
-      <li><h3>Liga o seu Pix</h3><p>No /painel, você põe o preço, o estoque e a sua conta do Mercado Pago. A partir daí eu cobro e entrego sozinho.</p></li>
-      <li><h3>Gostou? Assina</h3><p>Paga o Pix de <span data-preco></span> <a href="/assinar">aqui no site</a> ou digita /assinar no Discord. Eu libero mais 30 dias quando ele cai.</p></li>
-    </ol>
-    <a class="botao claro" data-testar></a>
-  </div>
-</section>
+</div>
 
 <section class="servidor" id="servidor">
   <div class="frase"><h2 id="frase">Seu servidor aparece aqui</h2><p id="subfrase">Pode clicar nos canais. Dá para simular uma compra e abrir ticket.</p></div>
@@ -100,9 +89,11 @@
 </section>
 
 <section class="mural" id="mural">
+<div class="trilho"><div class="preso">
   <h2>Essas artes fui eu que fiz</h2>
   <p>Cada canal ganha a sua, com o nome do servidor. Se não gostar, é só apertar um botão que eu faço outra.</p>
   <div class="muro" id="muro" role="img" aria-label="Banners desenhados pelo Vortcy, colados em uma parede"></div>
+</div></div>
 </section>
 
 <section class="falas" id="avaliacoes">
@@ -112,7 +103,7 @@
 </section>
 
 <section class="preco" id="preco">
-  <img class="chefao" src="img/gorila/busto.webp" width="1024" height="1024" alt="" loading="lazy" decoding="async">
+  <div class="chefao gorila" id="chefao"><div class="respira"><img class="corpo" src="img/gorila/corpo.webp" srcset="img/gorila/corpo-640.webp 640w, img/gorila/corpo.webp 1024w" sizes="(max-width:820px) 118vw, 58vw" loading="lazy" decoding="async" width="1024" height="1024" alt=""><div class="testa"><div class="cabeca"><img src="img/gorila/cabeca.webp" srcset="img/gorila/cabeca-640.webp 640w, img/gorila/cabeca.webp 1024w" sizes="(max-width:820px) 118vw, 58vw" loading="lazy" decoding="async" width="1024" height="1024" alt=""><img class="palpebra" src="img/gorila/palpebra.webp" srcset="img/gorila/palpebra-640.webp 640w, img/gorila/palpebra.webp 1024w" sizes="(max-width:820px) 118vw, 58vw" loading="lazy" decoding="async" width="1024" height="1024" alt=""><i class="olho"></i><i class="olho"></i></div><div class="chapeu"><div class="copa"><img src="img/gorila/chapeu.webp" srcset="img/gorila/chapeu-640.webp 640w, img/gorila/chapeu.webp 1024w" sizes="(max-width:820px) 118vw, 58vw" loading="lazy" decoding="async" width="1024" height="1024" alt=""></div></div></div></div></div>
   <div>
     <h2 id="leve">Bora montar o seu?</h2>
     <p class="valor">3 dias grátis, depois <span data-preco></span> por mês</p>
@@ -124,6 +115,7 @@
 <section class="duvidas" id="duvidas">
   <h2>Antes que você pergunte</h2>
   <div class="colunas">
+    <article><h3>Como eu começo?</h3><p>Me adiciona no servidor e digita /montar. Eu mostro a prévia e só crio depois que você confirma. Depois, no /painel, você põe preço, estoque e a sua conta do Mercado Pago.</p></article>
     <article><h3>Como eu pago?</h3><p>Com Pix. Dá para pagar <a href="/assinar">aqui no site</a>, colando o convite do servidor, ou digitando /assinar dentro do Discord. Eu libero quando o pagamento cai. Não peço cartão.</p></article>
     <article><h3>E quando os 3 dias acabam?</h3><p>Eu aviso na DM do dono do servidor um dia antes. Se ninguém pagar, eu pauso e não apago nada: canais, cargos, produtos e estoque ficam aí. Pagou, eu volto.</p></article>
     <article><h3>Como eu cancelo?</h3><p>Não pagando o próximo mês. Não existe cobrança automática nem multa. Se você se arrepender em até 7 dias depois de pagar, devolvemos o valor.</p></article>
@@ -140,8 +132,7 @@
 </section>
 </main>
 
-<footer><span class="marca">Vortcy</span><p>Bot independente, sem vínculo com o Discord ou o Mercado Pago. Os servidores, produtos e preços da demonstração são exemplos.</p><p data-vendedor hidden></p><nav aria-label="Documentos"><a href="/assinar">Assinar</a><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
-<div class="fixo" id="fixo" inert><p><b>3 dias grátis</b> depois <span data-preco></span>/mês</p><a class="botao claro" data-testar>Testar grátis</a></div>
+<footer><span class="marca">Vortcy</span><p>Bot independente, sem vínculo com o Discord ou o Mercado Pago. Os servidores, produtos e preços da demonstração são exemplos.</p><p data-vendedor hidden></p><nav aria-label="Documentos"><a href="/assinar">Assinar</a><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a><button type="button" data-parar>Parar animações</button></nav></footer>
 <script type="module" src="site.js"></script>
 </body>
 </html>

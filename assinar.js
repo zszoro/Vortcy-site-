@@ -1,8 +1,12 @@
 import './dados.js';
+import { calmo, gorila, imprime, reticula } from './vida.js';
 
 const $ = (id) => document.getElementById(id), API = '/api/assinar', TELAS = ['carregando', 'fechado', 'busca', 'escolha', 'pix', 'pago'];
 const reais = (c) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`, meses = (n) => `${n} ${n === 1 ? 'mês' : 'meses'}`;
 let conta = null, servidor = null, atual = null, relogio, olho, vez = 0;
+const chefe = gorila($('chefe'));
+reticula($('cena')); imprime(document.querySelector('h1'));
+window.vivo = true;
 const mostra = (qual) => { for (const t of TELAS) $(t).hidden = t !== qual; $('adicionar').hidden = true; avisa(''); };
 const avisa = (t) => { $('aviso').textContent = t; $('aviso').hidden = !t; };
 async function pede(url, corpo) {
@@ -27,7 +31,7 @@ async function acha(texto) {
   if (d.servidor.cortesia) { mostra('busca'); return avisa(`${d.servidor.nome} usa o Vortcy de graça. Não precisa pagar.`); }
   servidor = d.servidor;
   $('nome').textContent = servidor.nome; $('icone').hidden = !servidor.icone; if (servidor.icone) $('icone').src = servidor.icone;
-  mostra('escolha');
+  mostra('escolha'); chefe.cumprimenta();
 }
 function tempos() {
   $('tempos').replaceChildren(...conta.meses.map((n, i) => {
@@ -62,10 +66,12 @@ async function vigia(minha) {
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('pix').hidden) { clearTimeout(olho); vigia(++vez); } });
 function pronto(x) {
   vez++; clearInterval(relogio); guarda(null); mostra('pago');
-  $('fim').textContent = `${x.nome} ganhou mais ${x.meses * 30} dias.`; $('pago').focus();
+  $('fim').textContent = `${x.nome} ganhou mais ${x.meses * 30} dias.`; $('pago').focus({ preventScroll: true }); $('inicio').scrollIntoView({ behavior: calmo() ? 'auto' : 'smooth' }); setTimeout(chefe.comemora, 350);
 }
 const volta = () => { vez++; clearInterval(relogio); guarda(null); mostra(servidor ? 'escolha' : 'busca'); };
 
+for (const e of [$('servidor'), $('tempos')]) { e.addEventListener('focusin', () => chefe.olha(e)); e.addEventListener('focusout', () => chefe.olha(null)); }
+$('servidor').addEventListener('input', () => chefe.acena());
 $('busca').onsubmit = (e) => { e.preventDefault(); $('adicionar').hidden = true; ocupa($('achar'), 'Procurando', () => acha($('servidor').value)); };
 $('escolha').onsubmit = (e) => { e.preventDefault(); ocupa($('gerar'), 'Gerando o Pix', async () => { const n = Number(new FormData($('escolha')).get('meses')); abre({ ...await pede(API, { servidor: servidor.id, meses: n }), nome: servidor.nome }); }); };
 $('trocar').onclick = () => { servidor = null; mostra('busca'); $('servidor').focus(); };
