@@ -5,8 +5,7 @@ import { clean, read, write } from './_texto.js';
 
 const store = () => getCache({ namespace: 'vortcy-votos' }), VOTES = 60 * 86_400;
 const votes = new Map(), told = new Map(), spoke = new Map(); // memória curta: quem já votou, o que já foi denunciado e o ritmo dos comentários
-let boss;
-const owner = async () => { if (!boss) { const app = await discord('/oauth2/applications/@me'); boss = app.team?.owner_user_id ?? app.owner?.id; } return boss; };
+const OWNER = '1463912681500311695'; // conta que o dono usa no dia a dia: recebe as denúncias
 const trim = (map, max) => { if (map.size > max) map.clear(); };
 // Um pedido por vez em cada corte: dois toques juntos não apagam um ao outro.
 const lines = new Map();
@@ -33,7 +32,7 @@ async function comments(cut) {
   return list.filter((m) => m.author?.id === APP).map((m) => ({ id: m.id, em: Date.parse(m.timestamp), ...read(m.content) })).filter((m) => m.texto).reverse();
 }
 async function dm(content, buttons) {
-  const to = await discord('/users/@me/channels', { method: 'POST', body: { recipient_id: await owner() } });
+  const to = await discord('/users/@me/channels', { method: 'POST', body: { recipient_id: OWNER } });
   await discord(`/channels/${to.id}/messages`, { method: 'POST', body: { content, allowed_mentions: { parse: [] }, components: [{ type: 1, components: buttons }] } });
 }
 
