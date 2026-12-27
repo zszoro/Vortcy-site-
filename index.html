@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <title>Vortcy, o bot de Discord que monta sua loja</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="description" content="O Vortcy é um bot de Discord que monta o servidor, abre a loja com PIX e desenha a arte. Teste aqui com o nome da sua loja.">
+<meta name="description" content="Bot de Discord que monta o servidor, vende no Pix, desenha a arte e modera. Teste 3 dias grátis, sem cartão. Depois, R$ 9,90 por mês.">
 <meta name="theme-color" content="#12061f">
 <meta property="og:title" content="Vortcy, o bot de Discord que monta sua loja">
-<meta property="og:description" content="Loja, vendas no Pix, designs, parcerias, tickets e IA que conversa. Tudo em um bot, por R$ 9,90 por mês.">
+<meta property="og:description" content="Loja, vendas no Pix, designs, tickets e IA em um bot só. Teste 3 dias grátis. Depois, R$ 9,90 por mês.">
 <meta property="og:type" content="website">
 <link rel="canonical" href="https://vortcy.tech/">
 <meta property="og:url" content="https://vortcy.tech/">
@@ -26,13 +26,18 @@
   <canvas class="nomao" id="nomao" aria-hidden="true"></canvas>
   <header class="topo">
     <a class="marca" href="#inicio">Vortcy</a>
-    <a class="botao claro" data-adicionar>Adicionar ao Discord</a>
+    <a class="botao claro" data-testar>Testar grátis</a>
   </header>
 </section>
 
 <div class="folha">
+  <section class="abre" id="abre">
+    <h1>Eu monto seu servidor de Discord, vendo no Pix e cuido do resto</h1>
+    <div class="agir"><a class="botao" data-testar></a><p><b>Sem cartão.</b> Depois, <span data-preco></span> por mês no Pix, se você quiser continuar.</p></div>
+  </section>
+
   <form class="comando" id="comando" autocomplete="off">
-    <h1>Escreve o nome aí que eu monto o servidor</h1>
+    <h2 class="convite">Quer ver antes? Escreve o nome da loja que eu monto aqui</h2>
     <div class="linha">
       <label class="campo"><span>/montar</span><input id="nome" maxlength="18" placeholder="Nome da sua loja" aria-label="Nome da sua loja" enterkeyhint="go"></label>
       <label class="cor" title="Trocar a cor"><input type="color" id="cor" value="#6a1ee0" aria-label="Cor do servidor"></label>
@@ -45,7 +50,7 @@
     <div class="oferta">
       <h2>Tudo isso em um bot, por apenas</h2>
       <p class="cartaz"><span class="fala" data-preco></span><span class="cifra" aria-hidden="true">R$</span><span class="reais" aria-hidden="true"></span><span class="resto" aria-hidden="true"><b class="centavos"></b>por mês</span></p>
-      <a class="botao" data-contratar></a>
+      <div class="condicao"><p><b>Os 3 primeiros dias são grátis.</b> O preço é por servidor, com tudo liberado.</p><a class="botao" data-testar></a></div>
     </div>
     <ul class="certos">
       <li>Loja montada do zero</li>
@@ -63,6 +68,20 @@
     </ul>
   </section>
 </div>
+
+<section class="passos" id="como">
+  <figure class="tela"><video id="video" controls playsinline preload="none" poster="img/video/dar-cargo.webp" width="720" height="1280" aria-label="Vídeo: o Vortcy dá e tira um cargo a pedido"><source src="img/video/dar-cargo.mp4" type="video/mp4"></video><figcaption>Gravação real, com trechos acelerados. Narração feita com IA.</figcaption></figure>
+  <div>
+    <h2>Do convite à primeira venda</h2>
+    <ol>
+      <li><h3>Me adiciona no servidor</h3><p>Aperta o botão, escolhe o servidor e autoriza. Os 3 dias grátis começam quando eu entro.</p></li>
+      <li><h3>Digita /montar</h3><p>Você diz o que vende, eu mostro a prévia e só crio depois que você confirma: canais, cargos, painéis e arte.</p></li>
+      <li><h3>Liga o seu Pix</h3><p>No /painel, você põe o preço, o estoque e a sua conta do Mercado Pago. A partir daí eu cobro e entrego sozinho.</p></li>
+      <li><h3>Gostou? Digita /assinar</h3><p>Eu mando o Pix de <span data-preco></span> ali mesmo e libero mais 30 dias quando ele cai.</p></li>
+    </ol>
+    <a class="botao claro" data-testar></a>
+  </div>
+</section>
 
 <section class="servidor" id="servidor">
   <div class="frase"><h2 id="frase">Seu servidor aparece aqui</h2><p id="subfrase">Pode clicar nos canais. Dá para simular uma compra e abrir ticket.</p></div>
@@ -96,25 +115,33 @@
   <img class="chefao" src="img/gorila/busto.webp" width="1024" height="1024" alt="" loading="lazy" decoding="async">
   <div>
     <h2 id="leve">Bora montar o seu?</h2>
-    <p class="valor" id="valor"></p>
+    <p class="valor">3 dias grátis, depois <span data-preco></span> por mês</p>
     <p>O Pix das suas vendas cai na sua conta, não na minha.</p>
-    <a class="botao" data-contratar></a>
+    <a class="botao" data-testar></a>
   </div>
 </section>
 
 <section class="duvidas" id="duvidas">
   <h2>Antes que você pergunte</h2>
   <div class="colunas">
+    <article><h3>Como eu pago?</h3><p>Com Pix, dentro do Discord. Você digita /assinar, eu mostro o QR e o copia e cola, e libero quando o pagamento cai. Não peço cartão.</p></article>
+    <article><h3>E quando os 3 dias acabam?</h3><p>Eu aviso na DM do dono do servidor um dia antes. Se ninguém pagar, eu pauso e não apago nada: canais, cargos, produtos e estoque ficam aí. Pagou, eu volto.</p></article>
+    <article><h3>Como eu cancelo?</h3><p>Não pagando o próximo mês. Não existe cobrança automática nem multa. Se você se arrepender em até 7 dias depois de pagar, devolvemos o valor.</p></article>
+    <article><h3>Preciso deixar o computador ligado?</h3><p>Não. Eu fico em um servidor próprio, ligado 24 horas.</p></article>
+    <article><h3>Um pagamento vale para quantos servidores?</h3><p>Um. Cada servidor tem o próprio teste grátis e a própria assinatura.</p></article>
     <article><h3>Você apaga meus canais?</h3><p>Não. Eu crio o que falta e mudo o nome e o visual do servidor, sempre depois que você confere a prévia e confirma. O /desfazer remove o que eu criei.</p></article>
     <article><h3>Para onde vai o dinheiro?</h3><p>Direto para a sua conta do Mercado Pago. Eu só confiro o pagamento e entrego o produto. Sem Mercado Pago, você usa sua chave PIX e aprova cada pedido.</p></article>
     <article><h3>Os produtos já nascem à venda?</h3><p>Não. Eles nascem como rascunho, com preço sugerido. Só vendem depois que você confere o preço e coloca estoque.</p></article>
     <article><h3>Quais permissões você pede?</h3><p>Gerenciar canais, cargos, servidor e mensagens, além de moderação. Eu não peço a permissão de administrador.</p></article>
     <article><h3>Preciso de impulsos?</h3><p>Só para dois itens, por regra do Discord: logo animada pede nível 1 e capa pede nível 2. O resto funciona sem.</p></article>
+    <article><h3>Tudo já funciona em servidor grande?</h3><p>Quase tudo. O feed de cortes que abre dentro da call, por enquanto, só abre em servidor com menos de 25 membros. É um limite do Discord até ele verificar o bot. O corte continua saindo no canal.</p></article>
+    <article><h3>E se der problema?</h3><p>Digita /assinar e aperta Falar com o suporte. Uma pessoa lê, e a resposta chega na sua DM.</p></article>
   </div>
 </section>
 </main>
 
-<footer><span class="marca">Vortcy</span><p>Bot independente, sem vínculo com o Discord ou o Mercado Pago. Servidores, produtos e preços desta página são exemplos.</p></footer>
+<footer><span class="marca">Vortcy</span><p>Bot independente, sem vínculo com o Discord ou o Mercado Pago. Os servidores, produtos e preços da demonstração são exemplos.</p><p id="vendedor" hidden></p><nav aria-label="Documentos"><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
+<div class="fixo" id="fixo" inert><p><b>3 dias grátis</b> depois <span data-preco></span>/mês</p><a class="botao claro" data-testar>Testar grátis</a></div>
 <script type="module" src="site.js"></script>
 </body>
 </html>

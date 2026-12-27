@@ -6,7 +6,7 @@ import path from 'node:path';
 const OUT = 'public', TV = path.join(OUT, 'tv');
 fs.rmSync(OUT, { recursive: true, force: true });
 fs.mkdirSync(OUT);
-for (const x of ['index.html', 'estilo.css', 'site.js', 'arte.js', 'nichos.js', 'img', 'fontes', 'tv', 'musica']) fs.cpSync(x, path.join(OUT, x), { recursive: true });
+for (const x of ['index.html', 'termos.html', 'privacidade.html', 'estilo.css', 'site.js', 'arte.js', 'nichos.js', 'img', 'fontes', 'tv', 'musica']) fs.cpSync(x, path.join(OUT, x), { recursive: true });
 const files = fs.readdirSync(TV).filter((f) => /\.(js|css|html)$/.test(f)), v = createHash('sha256').update(files.map((f) => fs.readFileSync(path.join(TV, f))).join('')).digest('hex').slice(0, 10);
 for (const f of files.filter((x) => x !== 'sdk.js')) {
   const at = path.join(TV, f), text = fs.readFileSync(at, 'utf8');

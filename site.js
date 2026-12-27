@@ -1,11 +1,11 @@
 import { banner, letreiro, luz, mix, paleta, quebra, semAcento, sorteio } from './arte.js';
 import { NICHOS } from './nichos.js';
 
-// Edite aqui: preço, texto do plano e convite do servidor onde o cliente contrata.
+// Edite aqui: preço, link do bot e quem vende.
 const SITE = {
-  adicionar: 'https://discord.com/api/oauth2/authorize?client_id=1585752587347562559&scope=bot+applications.commands&permissions=1099783335095',
-  contratar: '', // vazio: o botão leva para adicionar o bot
+  adicionar: 'https://discord.com/api/oauth2/authorize?client_id=1585752587347562559&scope=bot+applications.commands&permissions=1409021242551',
   preco: 'R$ 9,90',
+  vendedor: '', // nome, CPF ou CNPJ e contato de quem vende. Vazio: a linha não aparece.
 };
 
 const $ = (id) => document.getElementById(id);
@@ -18,10 +18,9 @@ const nome = () => estado.nome.trim().replace(/\s+/g, ' ') || 'Vortcy Bot';
 const p = () => paleta(estado.cor, estado.brilho);
 const erro = (e) => console.warn(e.message);
 
-for (const a of document.querySelectorAll('[data-adicionar]')) Object.assign(a, { href: SITE.adicionar, target: '_blank', rel: 'noopener' });
-for (const a of document.querySelectorAll('[data-contratar]')) Object.assign(a, { href: SITE.contratar || SITE.adicionar, target: '_blank', rel: 'noopener', textContent: SITE.contratar ? 'Contratar no Discord' : 'Adicionar ao Discord' });
+for (const a of document.querySelectorAll('[data-testar]')) { Object.assign(a, { href: SITE.adicionar, target: '_blank', rel: 'noopener' }); a.textContent ||= 'Testar 3 dias grátis'; }
 for (const e of document.querySelectorAll('[data-preco]')) e.textContent = SITE.preco;
-$('valor').textContent = `${SITE.preco} por mês`;
+if (SITE.vendedor) Object.assign($('vendedor'), { hidden: false, textContent: SITE.vendedor });
 { const [reais, centavos] = SITE.preco.replace('R$', '').trim().split(','); document.querySelector('.reais').textContent = reais; document.querySelector('.centavos').textContent = `,${centavos}`; }
 
 /* ---------- Palco ---------- */
@@ -212,3 +211,11 @@ fetch('/api/avaliacoes').then((r) => (r.ok ? r.json() : null)).then((d) => {
   $('falas-titulo').textContent = 'Agora quem fala são eles'; $('falas-texto').textContent = 'Direto do canal de avaliações do nosso Discord.';
   carrega(d.avaliacoes);
 }).catch(() => {});
+
+/* ---------- Convite fixo no celular ---------- */
+// Aparece quando nenhum outro botão de testar está na tela.
+{
+  const vendo = new Set(), outros = [...document.querySelectorAll('main [data-testar]')];
+  const olho = new IntersectionObserver((l) => { for (const e of l) vendo[e.isIntersecting ? 'add' : 'delete'](e.target); const some = vendo.size > 0 || scrollY < 200; $('fixo').classList.toggle('sobe', !some); $('fixo').inert = some; });
+  outros.forEach((b) => olho.observe(b));
+}
