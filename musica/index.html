@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Ouvir junto | Vortcy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#16050b">
+<meta property="og:title" content="Ouvir junto na call">
+<meta property="og:description" content="A mesma música, no mesmo ponto, para todo mundo da call.">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="stylesheet" href="/musica/musica.css">
+</head>
+<body data-tela="entrada">
+<main>
+  <section class="palco">
+    <div class="tela"><div id="player"></div></div>
+    <div class="linha" aria-hidden="true"><i id="linha"></i></div>
+  </section>
+  <section class="agora">
+    <h1 id="titulo">Fila vazia</h1>
+    <p id="canal"></p>
+    <p id="recado" role="status"></p>
+    <button id="junto" type="button" hidden>Voltar para o ponto da galera</button>
+    <a id="fora" target="_blank" rel="noopener" hidden>Abrir no YouTube</a>
+  </section>
+  <section class="fila" id="fila" hidden>
+    <h2>Depois vem</h2>
+    <ol id="lista"></ol>
+  </section>
+  <p class="como">Para pedir outra, escreva no Discord: <b>@Vortcy nome da música</b>. Ela entra aqui sozinha.</p>
+  <section class="entrada" id="entrada">
+    <h1 id="capa">Ouvir junto</h1>
+    <p id="capa-texto">Procurando a fila da call</p>
+    <button id="entrar" type="button">Entrar e ouvir</button>
+    <p class="dica">Deixe esta página aberta enquanto fica na call.</p>
+  </section>
+</main>
+<script type="module" src="/musica/musica.js"></script>
+</body>
+</html>
