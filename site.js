@@ -15,7 +15,7 @@ const espera = (ms) => new Promise((r) => setTimeout(r, ms));
 const calmo = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const estado = { nicho: 0, cor: NICHOS[0].cor, brilho: NICHOS[0].brilho, nome: '', mexeu: false, montado: false, vez: 0, atual: null, artes: {}, extras: [], pedido: 1041 };
 const nicho = () => NICHOS[estado.nicho];
-const nome = () => estado.nome.trim().replace(/\s+/g, ' ') || 'Sua Loja';
+const nome = () => estado.nome.trim().replace(/\s+/g, ' ') || 'Vortcy Bot';
 const p = () => paleta(estado.cor, estado.brilho);
 const erro = (e) => console.warn(e.message);
 
