@@ -5,7 +5,8 @@ O visitante escreve o nome da loja, escolhe o nicho e a cor, e vê um servidor d
 - `site.js`: comportamento da página. Preço, texto do plano e link para contratar ficam no bloco `SITE`, no começo.
 - `nichos.js`: canais e produtos de exemplo de cada nicho.
 - `arte.js`: desenha o nome e os banners no navegador.
-- `img/obj` e `img/cena`: peças 3D em cinza, coloridas na hora. `img/arte`: banners feitos pelo bot.
+- `img/obj` e `img/cena`: peças 3D em cinza, coloridas na hora. `img/arte`: banners feitos pelo bot. `img/gorila`: o pet, recortado da imagem dele.
+- Cores da página (sempre roxa): `#6a1ee0`, `#12061f`, `#c6adff`, `#a56bff`, em `estilo.css`. A cor que o visitante escolhe só muda o servidor de exemplo e o nome.
 
 A Vercel publica sozinha a cada mudança na branch `main`.
 

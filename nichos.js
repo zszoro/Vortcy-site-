@@ -1,7 +1,7 @@
 // Servidores de exemplo. Canal: emoji | nome | objeto | produto=preço (3 por canal).
 const t = (s) => s.trim().split('\n').map((l) => { const [emoji, nome, objeto, ...p] = l.trim().split('|'); return { emoji, nome, objeto, produtos: p.map((x) => x.split('=')) }; });
 export const NICHOS = [
-  { id: 'Bots', cor: '#b3123f', brilho: '#cbbdff', fonte: 'Anton', objeto: 'robo', cena: 'palco', canais: t(`
+  { id: 'Bots', cor: '#6a1ee0', brilho: '#c6adff', fonte: 'Anton', objeto: 'robo', canais: t(`
 🤖|bots|robo|Bot de tickets=25,00|Bot de vendas=49,00|Bot sob medida=120,00
 🧠|inteligência|cerebro|IA de respostas=35,00|IA para suporte=59,00|IA treinada=149,00
 📱|painéis|celular|Painel simples=19,90|Painel completo=39,90|Painel exclusivo=89,90
@@ -12,7 +12,7 @@ export const NICHOS = [
 👑|vip|coroa|VIP mensal=9,90|VIP trimestral=24,90|VIP permanente=59,90
 🏷️|promoções|etiqueta|Dupla de bots=60,00|Trio de bots=95,00|Pacote da loja=180,00
 ⭐|destaques|estrela|Mais pedido=49,00|Escolha da equipe=69,00|Edição especial=99,00`) },
-  { id: 'Frutas', cor: '#a21caf', brilho: '#fde047', fonte: 'Titan One', objeto: 'fruta', cena: 'cristais', canais: t(`
+  { id: 'Frutas', cor: '#a21caf', brilho: '#fde047', fonte: 'Titan One', objeto: 'fruta', canais: t(`
 🍇|frutas|fruta|Fruta comum=4,90|Fruta rara=14,90|Fruta lendária=29,90
 ⚔️|espadas|espada|Espada de treino=3,90|Espada dupla=11,90|Espada mítica=34,90
 💎|raros|diamante|Item raro=12,90|Item épico=24,90|Item único=54,90
@@ -23,7 +23,7 @@ export const NICHOS = [
 👑|vip|coroa|VIP mensal=9,90|VIP trimestral=24,90|VIP permanente=59,90
 🎁|presentes|presente|Presente surpresa=7,90|Presente raro=19,90|Presente lendário=44,90
 🏷️|promoções|etiqueta|Dupla rara=24,90|Kit iniciante=29,90|Kit lendário=74,90`) },
-  { id: 'Games', cor: '#1d4ed8', brilho: '#5eead4', fonte: 'Russo One', objeto: 'controle', cena: innerWidth < 700 ? 'hexa' : 'tunel', canais: t(`
+  { id: 'Games', cor: '#1d4ed8', brilho: '#5eead4', fonte: 'Russo One', objeto: 'controle', canais: t(`
 🎮|jogos|controle|Jogo indie=14,90|Jogo do mês=39,90|Lançamento=149,90
 🔑|keys|chave|Key surpresa=7,90|Key premium=27,90|Pacote com 5 keys=59,90
 🎯|treino|mira|Aula avulsa=20,00|Pacote de 4 aulas=70,00|Treino mensal=130,00
@@ -34,7 +34,7 @@ export const NICHOS = [
 🖥️|servidores|servidor|Servidor pequeno=24,90|Servidor médio=49,90|Servidor grande=99,90
 ▶️|streams|play|Pacote de alertas=19,90|Tela completa=44,90|Kit de stream=89,90
 👑|vip|coroa|VIP mensal=9,90|VIP trimestral=24,90|VIP permanente=59,90`) },
-  { id: 'Design', cor: '#dc4a12', brilho: '#7de3f4', fonte: 'Dela Gothic One', objeto: 'pincel', cena: 'seda', canais: t(`
+  { id: 'Design', cor: '#dc4a12', brilho: '#7de3f4', fonte: 'Dela Gothic One', objeto: 'pincel', canais: t(`
 🎨|design|pincel|Logo=30,00|Kit de banners=55,00|Identidade completa=140,00
 🖼️|banners|cubo|Banner simples=12,00|Banner 3D=25,00|Pacote com 10=90,00
 📱|posts|celular|Post avulso=10,00|Pacote com 5=40,00|Mês de posts=150,00
@@ -45,7 +45,7 @@ export const NICHOS = [
 💎|marcas|diamante|Marca simples=60,00|Marca completa=150,00|Manual da marca=280,00
 🏷️|promoções|etiqueta|Logo e banner=40,00|Kit de servidor=75,00|Kit de loja=120,00
 ⭐|vagas|estrela|Vaga semanal=90,00|Vaga mensal=290,00|Exclusividade=590,00`) },
-  { id: 'Roupas', cor: '#0f7a4d', brilho: '#e3f58a', fonte: 'Bowlby One', objeto: 'camiseta', cena: 'plastico', canais: t(`
+  { id: 'Roupas', cor: '#0f7a4d', brilho: '#e3f58a', fonte: 'Bowlby One', objeto: 'camiseta', canais: t(`
 👕|camisetas|camiseta|Básica=49,90|Estampada=69,90|Oversized=89,90
 🛍️|drops|sacola|Peça do drop=99,90|Dupla do drop=179,90|Drop completo=299,90
 🔥|lançamentos|chama|Camiseta nova=79,90|Moletom novo=159,90|Conjunto novo=219,90
@@ -56,7 +56,7 @@ export const NICHOS = [
 ⭐|mais-vendidos|estrela|Top 3=69,90|Top 2=79,90|Top 1=99,90
 🌱|sustentável|planta|Algodão orgânico=79,90|Tecido reciclado=89,90|Kit sustentável=159,90
 👑|vip|coroa|Acesso antecipado=14,90|Frete do mês=29,90|Clube anual=119,90`) },
-  { id: 'Música', cor: '#6d28d9', brilho: '#ffa8c5', fonte: 'Racing Sans One', objeto: 'musica', cena: 'fios', canais: t(`
+  { id: 'Música', cor: '#b3123f', brilho: '#ffa8c5', fonte: 'Racing Sans One', objeto: 'musica', canais: t(`
 🎧|batidas|musica|Batida pronta=20,00|Batida exclusiva=90,00|Pacote com 5=80,00
 🎚️|mixagem|raio|Uma faixa=45,00|Três faixas=120,00|EP completo=280,00
 ▶️|clipes|play|Corte simples=30,00|Clipe com letra=80,00|Clipe completo=250,00

@@ -1,6 +1,6 @@
 @font-face{font-family:Anton;src:url(/fontes/Anton.woff2);font-display:swap}
 @font-face{font-family:Figtree;src:url(/fontes/Figtree.woff2);font-weight:300 900;font-display:swap}
-:root{color-scheme:dark;--noite:#16050b;--vinho:#b3123f;--lilas:#cbbdff;--topo:max(12px,env(safe-area-inset-top));--pe:max(18px,env(safe-area-inset-bottom))}
+:root{color-scheme:dark;--noite:#12061f;--roxo:#6a1ee0;--lilas:#c6adff;--topo:max(12px,env(safe-area-inset-top));--pe:max(18px,env(safe-area-inset-bottom))}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--noite);color:#fff;font:16px/1.4 Figtree,system-ui,sans-serif;overflow:hidden}
@@ -18,7 +18,7 @@ nav>:hover{color:#fff}
 #nichos{position:fixed;z-index:3;inset:calc(var(--topo) + 48px) 0 auto;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 14px;justify-content:safe center}
 #nichos::-webkit-scrollbar{display:none}
 #nichos button{flex:none;min-height:36px;padding:4px 14px;border-radius:18px;background:#0007;font-weight:700;font-size:14px;color:#ffffffe0}
-#nichos [aria-pressed=true]{background:#fff;color:#16050b}
+#nichos [aria-pressed=true]{background:#fff;color:#12061f}
 #fila{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
 #fila::-webkit-scrollbar{display:none}
 .corte{position:relative;height:100%;scroll-snap-align:start;scroll-snap-stop:always;display:grid;place-items:center;overflow:hidden}
@@ -34,15 +34,15 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;grid-a
 .casa{flex:1;font-weight:800;overflow-wrap:anywhere}
 .quem,.casa:not(:has(.quem)){display:flex;align-items:center;gap:10px}
 .casa small{display:block;font-weight:500;font-size:14px;color:#ffffffd0}
-.icone{flex:none;width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--vinho);display:grid;place-items:center;font-weight:800}
+.icone{flex:none;width:42px;height:42px;border-radius:50%;object-fit:cover;background:var(--roxo);display:grid;place-items:center;font-weight:800}
 /* Avisos em cima do nome: patrocinado e destaque da semana */
 .selos{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}
-.selos span{padding:3px 10px;border-radius:6px;font-size:13px;font-weight:800;background:#fff;color:#16050b}
+.selos span{padding:3px 10px;border-radius:6px;font-size:13px;font-weight:800;background:#fff;color:#12061f}
 .selos .premio{background:#ffd24a}
 .humor{display:flex;gap:4px;margin-top:10px}
 .humor button{display:flex;align-items:center;gap:5px;min-height:40px;padding:4px 9px;border-radius:20px;background:#0006;font-weight:700;font-size:14px;font-variant-numeric:tabular-nums}
 .humor img{width:24px;height:24px}
-.humor [aria-pressed=true]{background:var(--lilas);color:#16050b}
+.humor [aria-pressed=true]{background:var(--lilas);color:#12061f}
 .humor button:active img{transform:scale(1.25)}
 .lado{display:grid;gap:14px;justify-items:center}
 .lado button{min-width:48px;min-height:48px;display:grid;justify-items:center;align-content:center;gap:2px;font-size:14px;font-weight:700;font-variant-numeric:tabular-nums;text-shadow:0 1px 6px #000}
@@ -53,7 +53,7 @@ video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;grid-a
 .linha i{display:block;height:100%;background:var(--lilas);transform-origin:left;transform:scaleX(0)}
 .estouro{position:absolute;width:96px;height:96px;margin:-48px;fill:#ff4d6d;pointer-events:none;animation:estouro .7s ease-out forwards}
 @keyframes estouro{0%{transform:scale(.3);opacity:0}25%{transform:scale(1.15);opacity:1}60%{transform:scale(1);opacity:1}100%{transform:scale(1.1) translateY(-30px);opacity:0}}
-#som,.aviso button,dialog button{min-height:44px;padding:8px 18px;border-radius:8px;background:var(--lilas);color:#120610;font-weight:800}
+#som,.aviso button,dialog button{min-height:44px;padding:8px 18px;border-radius:8px;background:var(--lilas);color:#12061f;font-weight:800}
 #som{position:fixed;z-index:3;left:50%;translate:-50%;top:calc(var(--topo) + 98px);box-shadow:0 8px 30px #000a}
 #som:hover,.aviso button:hover{background:#fff}
 .aviso{display:none;position:fixed;inset:0;place-content:center;justify-items:center;gap:12px;padding:80px 24px 24px;text-align:center}
@@ -78,7 +78,7 @@ body:is([data-tela=fora],[data-tela=desligada],[data-tela=abrindo]) :is(nav,#nic
 #fala-aviso{font-size:13px;color:#ffffffc0}
 #fala-aviso.ruim{color:#ffb3c0;font-weight:700}
 @media (min-aspect-ratio:1/1) and (min-width:900px){#conversa{margin:auto 0 auto auto;height:100vh;max-height:none;border-radius:16px 0 0 16px}}
-dialog{max-width:min(420px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:#2a0c17;color:#fff}
+dialog{max-width:min(420px,calc(100vw - 32px));border:0;border-radius:14px;padding:24px;background:#24103f;color:#fff}
 dialog::backdrop{background:#000a}
 dialog h2{font-size:26px;margin-bottom:8px}
 dialog form{display:flex;gap:10px;margin-top:20px}

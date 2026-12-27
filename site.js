@@ -1,4 +1,4 @@
-import { banner, cenario, CENAS, letreiro, luz, mix, objeto, paleta, quebra, semAcento, sorteio } from './arte.js';
+import { banner, letreiro, luz, mix, paleta, quebra, semAcento, sorteio } from './arte.js';
 import { NICHOS } from './nichos.js';
 
 // Edite aqui: preço, texto do plano e convite do servidor onde o cliente contrata.
@@ -25,7 +25,6 @@ $('valor').textContent = SITE.valor; $('obs').textContent = SITE.obs;
 
 /* ---------- Palco ---------- */
 const palco = $('inicio');
-const copia = (alvo, fonte) => { alvo.width = fonte.width; alvo.height = fonte.height; alvo.getContext('2d').drawImage(fonte, 0, 0); };
 async function escreveNome() {
   const n = nicho(), c = $('nomao');
   await document.fonts.load(`60px "${n.fonte}"`);
@@ -36,29 +35,40 @@ async function escreveNome() {
   const t = semAcento(nome()).toLocaleUpperCase('pt-BR'), linhas = quebra(t, n.fonte, w < 700 ? 8 : 14);
   letreiro(x, linhas, { cx: w / 2 - 4, topo: 8, area: Math.min(w * 0.93, 1240), altura: h - 34, fonte: n.fonte, p: p(), estica: 1.9 });
 }
-let pintura = 0;
-async function pintaPalco(troca) {
-  const vez = ++pintura, n = nicho(), cores = p();
-  const s = document.documentElement.style;
+function pintaPalco(troca) {
+  const n = nicho(), cores = p();
+  // A página é sempre roxa. A cor escolhida vale para o servidor de exemplo e para o nome.
+  const s = $('servidor').style;
   s.setProperty('--main', cores.main); s.setProperty('--glow', cores.glow); s.setProperty('--night', cores.night); s.setProperty('--fonte', `"${n.fonte}"`);
-  document.querySelector('meta[name=theme-color]').content = cores.night;
-  const [fundo, obj] = await Promise.all([cenario(n.cena, cores), objeto(n.objeto, cores)]);
-  if (vez !== pintura) return;
-  copia($('cena'), fundo); copia($('heroi'), obj); copia($('perto'), obj); copia($('premio'), obj);
-  if (troca && !calmo) { const o = $('solto'); o.classList.remove('troca'); void o.offsetWidth; o.classList.add('troca'); estouro = 1; }
-  escreveNome();
+  $('comando').style.setProperty('--cliente', cores.main);
+  if (troca && !calmo) { const o = $('chefe'); o.classList.remove('troca'); void o.offsetWidth; o.classList.add('troca'); estouro = 1; }
+  return escreveNome();
 }
 let estouro = 0;
+// Fundo: retícula de quadrinho, com os pontos maiores perto do gorila.
+function pintaFundo() {
+  const c = $('cena'), k = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, h = c.clientHeight, x = c.getContext('2d');
+  if (!w) return;
+  c.width = w * k; c.height = h * k; x.scale(k, k);
+  const X = w / 2, Y = h * 0.4, R = Math.min(w * 0.78, h * 0.82), passo = w < 700 ? 13 : 17;
+  const g = x.createRadialGradient(X, Y, 0, X, Y, R);
+  g.addColorStop(0, '#6a1ee0'); g.addColorStop(0.45, '#40128f'); g.addColorStop(1, '#12061f');
+  x.fillStyle = g; x.fillRect(0, 0, w, h); x.fillStyle = '#9b5cff';
+  for (let j = 0, y = 0; y < h + passo; y += passo * 0.866, j++) for (let i = (j % 2) * passo / 2; i < w + passo; i += passo) {
+    const f = 1 - Math.hypot(i - X, y - Y) / R; if (f <= 0) continue;
+    x.globalAlpha = Math.min(0.85, f * 1.3); x.beginPath(); x.arc(i, y, passo * 0.52 * f ** 0.8, 0, 6.3); x.fill();
+  }
+}
 { // Brasas subindo atrás do nome
   const c = $('brasa'), x = c.getContext('2d'), r = sorteio('brasa'); let visivel = true, w = 0, h = 0;
   const pts = Array.from({ length: innerWidth < 700 ? 46 : 90 }, () => ({ x: r(), y: r(), s: 0.8 + r() ** 3 * 4.5, v: 0.02 + r() * 0.07, f: r() * 6 }));
   const mede = () => { w = c.width = c.clientWidth; h = c.height = c.clientHeight; };
-  new ResizeObserver(() => { mede(); escreveNome().catch(erro); }).observe(c);
+  new ResizeObserver(() => { mede(); pintaFundo(); escreveNome().catch(erro); }).observe(c);
   let antes = 0;
   const quadro = (t) => {
     if (!visivel) return;
     const dt = Math.min(0.05, (t - antes) / 1000); antes = t; estouro *= 0.94;
-    x.clearRect(0, 0, w, h); x.fillStyle = mix(p().glow, '#ffffff', 0.35);
+    x.clearRect(0, 0, w, h); x.fillStyle = '#dccbff';
     for (const q of pts) {
       q.y -= q.v * dt * (1 + estouro * 26); if (q.y < -0.02) { q.y = 1.02; q.x = r(); }
       x.globalAlpha = 0.35 + 0.5 * Math.abs(Math.sin(t / 900 + q.f));
@@ -69,7 +79,7 @@ let estouro = 0;
   new IntersectionObserver(([e]) => { const v = visivel; visivel = e.isIntersecting; if (visivel && !v) requestAnimationFrame(quadro); }).observe(palco);
   mede(); requestAnimationFrame(quadro);
 }
-if (!calmo) palco.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse') return; palco.style.setProperty('--x', (e.clientX / innerWidth - 0.5) * 2); palco.style.setProperty('--y', (e.clientY / innerHeight - 0.5) * 2); });
+if (!calmo) palco.addEventListener('pointermove', (e) => { if (e.pointerType !== 'mouse' || innerWidth <= 820) return; palco.style.setProperty('--x', (e.clientX / innerWidth - 0.5) * 2); palco.style.setProperty('--y', (e.clientY / innerHeight - 0.5) * 2); });
 
 function escolheNicho(i) {
   Object.assign(estado, { nicho: i, cor: NICHOS[i].cor, brilho: NICHOS[i].brilho });
@@ -85,7 +95,6 @@ $('cor').oninput = (e) => {
   if (Math.abs(luz(estado.cor) - luz(estado.brilho)) < 0.15) estado.brilho = '#ffffff';
   clearTimeout(estado.t); estado.t = setTimeout(() => pintaPalco().catch(erro), 60);
 };
-const rodizio = setInterval(() => { if (estado.mexeu || estado.montado || calmo) return clearInterval(rodizio); if (scrollY < 200 && !document.hidden) escolheNicho((estado.nicho + 1) % NICHOS.length); }, 4200);
 escolheNicho(0);
 
 /* ---------- Servidor de exemplo ---------- */
@@ -102,7 +111,7 @@ function listaTudo(novo) {
   $('lista').replaceChildren(...mapa().flatMap(([cat, l]) => [cria('div', { className: 'categoria', textContent: cat }), ...l.map((c) => { const b = botaoCanal(c, c.id === novo); b.dataset.id = c.id; return b; })]));
   marca();
 }
-const rosto = () => { const c = cria('canvas', { className: 'rosto' }); c.setAttribute('aria-hidden', 'true'); objeto('robo', p()).then((o) => copia(c, o)).catch(erro); return c; };
+const rosto = () => cria('img', { className: 'rosto', src: 'img/gorila/rosto.webp', alt: '', width: 192, height: 192 });
 function fala(...corpo) { const m = cria('div', { className: 'msg' }, rosto(), cria('b', { textContent: 'Vortcy' }), cria('div', { className: 'corpo' }, ...corpo)); $('mensagens').append(m); desce(m); return m; }
 function voce(...corpo) { const m = cria('div', { className: 'msg' }, cria('span', { className: 'voce', textContent: 'V' }), cria('b', { textContent: 'Você' }), cria('div', { className: 'corpo' }, ...corpo)); m.firstChild.setAttribute('aria-hidden', 'true'); $('mensagens').append(m); desce(m); return m; }
 const desce = (m) => { const c = $('mensagens'); if (c.children.length > 1) c.scrollTo({ top: m.offsetTop - c.offsetTop - 16, behavior: calmo ? 'auto' : 'smooth' }); };
@@ -201,9 +210,8 @@ new IntersectionObserver((e, o) => { if (e[0].isIntersecting) { o.disconnect(); 
 
 /* ---------- Mural ---------- */
 {
-  const ids = ['frutas', 'contas', 'bots', 'vip', 'espadas', 'design', 'musica', 'keys'];
-  for (let i = 1; i <= 3; i++) {
-    const l = ids.map((_, k) => `img/arte/${ids[(k + i * 3) % 8]}-${((k + i) % 3) + 1}.webp`);
-    $('fitas').append(cria('div', { className: 'fita' }, ...[...l, ...l].map((src) => cria('img', { src, alt: '', width: 960, height: 368, loading: 'lazy', decoding: 'async' }))));
+  for (const fila of [['bots', 'drops', 'frutas', 'gemas', 'musica', 'vip'], ['espadas', 'keys', 'contas', 'roupas', 'sites', 'design']]) {
+    const l = fila.map((x) => `img/arte/${x}.webp`);
+    $('fitas').append(cria('div', { className: 'fita' }, ...[...l, ...l].map((src) => cria('img', { src, alt: '', width: 900, height: 345, loading: 'lazy', decoding: 'async' }))));
   }
 }
