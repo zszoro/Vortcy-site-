@@ -18,7 +18,7 @@ async function box() {
 }
 async function receive(x) {
   const d = typeof x === 'string' && x.length < 60_000 ? unwrap(token(), x) : null;
-  if (!d || !(Math.abs(Date.now() - d.em) < 2 * 60_000)) return json({ erro: 'fora' }, 403);
+  if (typeof d?.chave !== 'string' || !(Math.abs(Date.now() - d.em) < 2 * 60_000)) return json({ erro: 'fora' }, 403);
   const now = await box();
   if (now && now.em > d.em) return json({ erro: 'velha' }, 409);
   kept = x;
