@@ -23,6 +23,7 @@ export async function fromBot(raw) {
   if (d.tipo === 'resposta') { await put(`r:${d.id}`, wrap(token(), { u: d.u, dados: d.dados }), 10 * 60); return { ok: true }; }
   return null;
 }
+export const linked = async () => Boolean(await get('sino'));
 // Espera a resposta. A que é de outra pessoa não existe para quem perguntou.
 export async function answerOf(id, user, ms = 20_000) {
   if (!ID.test(id ?? '')) return { erro: 'fora' };

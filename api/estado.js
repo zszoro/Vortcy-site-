@@ -2,6 +2,7 @@
 import { getCache } from '@vercel/functions';
 import { unwrap } from './_caixa.js';
 import { json, token } from './_discord.js';
+import { linked } from './_linha.js';
 
 const store = () => getCache({ namespace: 'vortcy-estado' }), LIFE = 25 * 60_000;
 let kept = null;
@@ -15,5 +16,5 @@ export async function POST(request) {
 export async function GET() {
   const far = await store().get('agora').catch(() => null), d = [kept, far].filter(Boolean).sort((a, b) => b.em - a.em)[0];
   if (!d || Date.now() - d.em > LIFE) return json({ ligado: false });
-  return json({ ligado: true, versao: d.versao, desde: new Date(d.desde).toISOString(), visto: new Date(d.em).toISOString(), ...(d.falhou && { falhou: d.falhou }) });
+  return json({ ligado: true, versao: d.versao, desde: new Date(d.desde).toISOString(), visto: new Date(d.em).toISOString(), conta: await linked(), ...(d.falhou && { falhou: d.falhou }) });
 }

@@ -14,6 +14,6 @@ test('estado: só o bot escreve, e a versão aparece sem mais nada', async () =>
   assert.equal(await post(wrap('segredo-do-teste', d), caixa), 403); // recado de estado não vira conta
   assert.equal(await post(wrap('segredo-do-teste', d)), 200);
   const out = await (await GET()).json();
-  assert.deepEqual(Object.keys(out), ['ligado', 'versao', 'desde', 'visto']);
+  assert.deepEqual(Object.keys(out), ['ligado', 'versao', 'desde', 'visto', 'conta']);
   assert.equal(out.versao, 'abc1234');
 });
