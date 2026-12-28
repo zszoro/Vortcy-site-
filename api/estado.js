@@ -4,17 +4,19 @@ import { unwrap } from './_caixa.js';
 import { json, token } from './_discord.js';
 import { linked } from './_linha.js';
 
+// Conferência de música e emojis que o bot faz ao ligar: só palavras curtas e números.
+const tests = (d) => ({ ...(d.musica && typeof d.musica === 'object' && { musica: Object.fromEntries(['nome', 'audius', 'som'].filter((k) => d.musica[k] !== undefined).map((k) => [k, String(d.musica[k]).slice(0, 140)])) }), ...(Number.isInteger(d.emojis) && { emojis: d.emojis }) });
 const store = () => getCache({ namespace: 'vortcy-estado' }), LIFE = 25 * 60_000;
 let kept = null;
 export async function POST(request) {
   const b = await request.json().catch(() => null), d = token() && typeof b?.caixa === 'string' && b.caixa.length < 2000 ? unwrap(token(), b.caixa) : null;
   if (d?.tipo !== 'estado' || !(Math.abs(Date.now() - d.em) < 2 * 60_000)) return json({ erro: 'fora' }, 403);
-  kept = { em: d.em, desde: d.desde, versao: d.versao, falhou: d.falhou ?? null };
+  kept = { em: d.em, desde: d.desde, versao: d.versao, falhou: d.falhou ?? null, ...tests(d) };
   await store().set('agora', kept, { ttl: LIFE / 1000 });
   return json({ ok: true });
 }
 export async function GET() {
   const far = await store().get('agora').catch(() => null), d = [kept, far].filter(Boolean).sort((a, b) => b.em - a.em)[0];
   if (!d || Date.now() - d.em > LIFE) return json({ ligado: false });
-  return json({ ligado: true, versao: d.versao, desde: new Date(d.desde).toISOString(), visto: new Date(d.em).toISOString(), conta: await linked(), ...(d.falhou && { falhou: d.falhou }) });
+  return json({ ligado: true, versao: d.versao, desde: new Date(d.desde).toISOString(), visto: new Date(d.em).toISOString(), conta: await linked(), ...(d.falhou && { falhou: d.falhou }), ...tests(d) });
 }
