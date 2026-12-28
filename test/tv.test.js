@@ -25,7 +25,7 @@ test('endereço assinado: não aceita outro site, assinatura trocada nem link ve
   const now = Date.now(), q = (s) => new URL(s, 'https://x').searchParams, good = pack('https://cdn.discordapp.com/attachments/1/2/corte.mp4?ex=1', now);
   assert.equal(unpack(q(good), now), 'https://cdn.discordapp.com/attachments/1/2/corte.mp4?ex=1');
   assert.equal(unpack(q(good), now + 9 * 3_600_000), null);
-  assert.equal(unpack(q(good.replace(/s=./, 's=_')), now), null);
+  assert.equal(unpack(q(good.replace(/s=(.)/, (_m, c) => `s=${c === 'A' ? 'B' : 'A'}`)), now), null);
   for (const u of ['http://cdn.discordapp.com/attachments/1', 'https://evil.com/attachments/1', 'https://cdn.discordapp.com/emojis/1', 'https://169.254.169.254/attachments/x']) assert.equal(unpack(q(pack(u, now)), now), null, u);
   assert.equal(unpack(q('/api/video'), now), null);
 });

@@ -1,13 +1,13 @@
 import './dados.js';
 import { calmo, gorila, imprime, reticula } from './vida.js';
 
-const $ = (id) => document.getElementById(id), API = '/api/assinar', TELAS = ['carregando', 'fechado', 'busca', 'escolha', 'pix', 'pago'];
+const $ = (id) => document.getElementById(id), API = '/api/assinar', TELAS = ['carregando', 'fechado', 'escolha', 'pix', 'pago'];
 const reais = (c) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`, meses = (n) => `${n} ${n === 1 ? 'mês' : 'meses'}`;
-let conta = null, servidor = null, atual = null, relogio, olho, vez = 0;
+let conta = null, atual = null, relogio, olho, vez = 0;
 const chefe = gorila($('chefe'));
 reticula($('cena')); imprime(document.querySelector('h1'));
 window.vivo = true;
-const mostra = (qual) => { for (const t of TELAS) $(t).hidden = t !== qual; $('adicionar').hidden = true; avisa(''); };
+const mostra = (qual) => { for (const t of TELAS) $(t).hidden = t !== qual; avisa(''); };
 const avisa = (t) => { $('aviso').textContent = t; $('aviso').hidden = !t; };
 async function pede(url, corpo) {
   const r = await fetch(url, corpo && { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(corpo) }).catch(() => null), d = await r?.json().catch(() => null);
@@ -22,17 +22,27 @@ async function ocupa(botao, texto, faz) {
   botao.disabled = true; botao.textContent = texto; avisa('');
   try { await faz(); } catch (e) { avisa(e.message); } finally { botao.disabled = false; botao.textContent = antes; }
 }
-const guarda = (v) => { try { if (v) sessionStorage.setItem('pix', JSON.stringify(v)); else sessionStorage.removeItem('pix'); } catch { /* aba sem memória */ } };
-const lembra = () => { try { return JSON.parse(sessionStorage.getItem('pix')); } catch { return null; } };
-
-async function acha(texto) {
-  const d = await pede(`${API}?servidor=${encodeURIComponent(texto)}`);
-  if (d.adicionar) { mostra('busca'); $('adicionar').href = d.adicionar; $('adicionar').hidden = false; return avisa('O Vortcy ainda não está nesse servidor. Adicione e teste antes de pagar.'); }
-  if (d.servidor.cortesia) { mostra('busca'); return avisa(`${d.servidor.nome} usa o Vortcy de graça. Não precisa pagar.`); }
-  servidor = d.servidor;
-  $('nome').textContent = servidor.nome; $('icone').hidden = !servidor.icone; if (servidor.icone) $('icone').src = servidor.icone;
-  mostra('escolha'); chefe.cumprimenta();
+// O Pix aberto e as keys compradas ficam neste aparelho: fechar a aba não perde a compra.
+const le = (k) => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
+const grava = (k, v) => { try { if (v) localStorage.setItem(k, JSON.stringify(v)); else localStorage.removeItem(k); } catch { /* aba sem memória */ } };
+const guarda = (v) => grava('vortcy-pix', v), DIA = 86_400_000;
+const minhas = () => { const l = le('vortcy-keys'); return Array.isArray(l) ? l.filter((k) => typeof k?.key === 'string') : []; };
+async function copia(texto, botao, campo) {
+  try { await navigator.clipboard.writeText(texto); } catch { campo?.select(); if (!campo || !document.execCommand?.('copy')) return avisa('Não consegui copiar. Segure o código e copie.'); }
+  const antes = botao.dataset.antes ??= botao.textContent;
+  botao.textContent = 'Copiado'; setTimeout(() => { botao.textContent = antes; }, 2500);
 }
+function desenhaKeys(fora) {
+  const l = minhas().filter((k) => k.key !== fora);
+  $('guardadas').hidden = !l.length;
+  $('keys').replaceChildren(...l.map((k) => {
+    const li = document.createElement('li'), b = Object.assign(document.createElement('button'), { type: 'button', className: 'trocar', textContent: 'Copiar' });
+    b.setAttribute('aria-label', `Copiar a key ${k.key}`); b.onclick = () => copia(k.key, b);
+    li.append(Object.assign(document.createElement('code'), { textContent: k.key }), Object.assign(document.createElement('span'), { textContent: `${k.meses * 30} dias, comprada em ${new Date(k.em).toLocaleDateString('pt-BR')}` }), b);
+    return li;
+  }));
+}
+
 function tempos() {
   $('tempos').replaceChildren(...conta.meses.map((n, i) => {
     const l = document.createElement('label'), r = Object.assign(document.createElement('input'), { type: 'radio', name: 'meses', value: n, checked: i === 0 });
@@ -42,7 +52,7 @@ function tempos() {
 }
 function abre(x) {
   atual = x; guarda(x); mostra('pix');
-  $('valor').textContent = reais(x.cents); $('tempo').textContent = meses(x.meses); $('destino').textContent = x.nome;
+  $('valor').textContent = reais(x.cents); $('tempo').textContent = meses(x.meses);
   $('qr').hidden = !x.qr; if (x.qr) $('qr').src = `data:image/png;base64,${x.qr}`;
   $('codigo').value = x.codigo;
   clearInterval(relogio); relogio = setInterval(conta_tempo, 1000); conta_tempo();
@@ -59,36 +69,35 @@ async function vigia(minha) {
   if (!document.hidden) {
     const d = await pede(`${API}?pix=${x.id}&pedido=${x.pedido}`).catch(() => null);
     if (minha !== vez) return;
-    if (d?.status === 'approved') return pronto(x);
+    if (d?.key) return pronto(d);
   }
   if (Date.now() < x.vence + 5 * 60_000) olho = setTimeout(vigia, 5000, minha);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('pix').hidden) { clearTimeout(olho); vigia(++vez); } });
-function pronto(x) {
+function pronto({ key, meses: n }) {
   vez++; clearInterval(relogio); guarda(null); mostra('pago');
-  $('fim').textContent = `${x.nome} ganhou mais ${x.meses * 30} dias.`; $('pago').focus({ preventScroll: true }); $('inicio').scrollIntoView({ behavior: calmo() ? 'auto' : 'smooth' }); setTimeout(chefe.comemora, 350);
+  if (!minhas().some((k) => k.key === key)) grava('vortcy-keys', [{ key, meses: n, em: Date.now() }, ...minhas()].slice(0, 20));
+  desenhaKeys(key);
+  $('key').value = key; $('fim').textContent = `Vale ${n * 30} dias, em um servidor.`;
+  $('pago').focus({ preventScroll: true }); $('inicio').scrollIntoView({ behavior: calmo() ? 'auto' : 'smooth' }); setTimeout(chefe.comemora, 350);
 }
-const volta = () => { vez++; clearInterval(relogio); guarda(null); mostra(servidor ? 'escolha' : 'busca'); };
+const volta = () => { vez++; clearInterval(relogio); guarda(null); mostra('escolha'); };
 
-for (const e of [$('servidor'), $('tempos')]) { e.addEventListener('focusin', () => chefe.olha(e)); e.addEventListener('focusout', () => chefe.olha(null)); }
-$('servidor').addEventListener('input', () => chefe.acena());
-$('busca').onsubmit = (e) => { e.preventDefault(); $('adicionar').hidden = true; ocupa($('achar'), 'Procurando', () => acha($('servidor').value)); };
-$('escolha').onsubmit = (e) => { e.preventDefault(); ocupa($('gerar'), 'Gerando o Pix', async () => { const n = Number(new FormData($('escolha')).get('meses')); abre({ ...await pede(API, { servidor: servidor.id, meses: n }), nome: servidor.nome }); }); };
-$('trocar').onclick = () => { servidor = null; mostra('busca'); $('servidor').focus(); };
+$('tempos').addEventListener('focusin', () => chefe.olha($('tempos'))); $('tempos').addEventListener('focusout', () => chefe.olha(null));
+$('escolha').onsubmit = (e) => { e.preventDefault(); ocupa($('gerar'), 'Gerando o Pix', async () => { const n = Number(new FormData($('escolha')).get('meses')); abre(await pede(API, { meses: n })); }); };
 $('voltar').onclick = volta;
-$('copiar').onclick = async () => {
-  try { await navigator.clipboard.writeText(atual.codigo); } catch { $('codigo').select(); if (!document.execCommand?.('copy')) return avisa('Não consegui copiar. Segure o código abaixo e copie.'); }
-  $('copiar').textContent = 'Copiado'; setTimeout(() => { $('copiar').textContent = 'Copiar o código Pix'; }, 2500);
-};
+$('copiar').onclick = () => copia(atual.codigo, $('copiar'), $('codigo'));
+$('copiarKey').onclick = () => copia($('key').value, $('copiarKey'), $('key'));
+$('outra').onclick = () => { mostra('escolha'); desenhaKeys(); };
 
 try {
   conta = await pede(API);
-  const pix = lembra(), s = new URLSearchParams(location.search).get('s');
-  if (!conta.ligado) mostra('fechado');
-  else {
-    tempos();
-    if (pix?.vence > Date.now() - 5 * 60_000 && (!s || pix.pedido.split('-')[1] === s)) abre(pix);
-    else if (s) await acha(s).catch((e) => { mostra('busca'); avisa(e.message); });
-    else mostra('busca');
-  }
-} catch (e) { mostra('busca'); $('busca').hidden = true; avisa(e.message); }
+  const pix = le('vortcy-pix');
+  if (conta.ligado) tempos();
+  mostra(conta.ligado ? 'escolha' : 'fechado'); desenhaKeys();
+  // Pagou e fechou a aba? Ao voltar, a key aparece. Vale por um dia.
+  if (pix?.pedido && Date.now() < pix.vence + DIA) {
+    const d = await pede(`${API}?pix=${pix.id}&pedido=${pix.pedido}`).catch(() => null);
+    if (d?.key) pronto(d); else if (conta.ligado && Date.now() < pix.vence) abre(pix); else if (['cancelled', 'refunded', 'fora'].includes(d?.status)) guarda(null);
+  } else guarda(null);
+} catch (e) { mostra('fechado'); $('fechado').hidden = true; avisa(e.message); }

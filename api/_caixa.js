@@ -1,4 +1,4 @@
-// Caixa do site: o que o bot e o vortcy.tech combinam para o Pix pago no site liberar o servidor certo.
+// Caixa do site: o que o bot e o vortcy.tech combinam para o Pix pago no site virar uma key.
 // O mesmo arquivo existe no bot, em src/caixa.js. Mude os dois juntos.
 import { createCipheriv, createDecipheriv, createHash, createHmac, randomBytes, timingSafeEqual } from 'node:crypto';
 
@@ -15,14 +15,22 @@ export function unwrap(secret, text) {
     return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8'));
   } catch { return null; }
 }
-// Referência do pagamento no Mercado Pago: servidor, meses, centavos, sorteio e assinatura. Cabe nos 64 caracteres que ele aceita.
+// Referência do pagamento no Mercado Pago: meses, centavos, sorteio e assinatura. Cabe nos 64 caracteres que ele aceita.
 const sign = (secret, body) => createHmac('sha256', `pedido:${secret}`).update(body).digest('hex').slice(0, 16);
-export function ticket(secret, { servidor, meses, cents }) {
-  const body = `w-${servidor}-${meses}-${cents}-${randomBytes(4).toString('hex')}`;
+export function ticket(secret, { meses, cents }) {
+  const body = `k-${meses}-${cents}-${randomBytes(8).toString('hex')}`;
   return `${body}-${sign(secret, body)}`;
 }
 export function readTicket(secret, text) {
-  const m = /^(w-(\d{15,22})-(\d{1,2})-(\d{3,6})-[0-9a-f]{8})-([0-9a-f]{16})$/.exec(String(text ?? ''));
-  if (!m || !timingSafeEqual(Buffer.from(m[5]), Buffer.from(sign(secret, m[1])))) return null;
-  return { servidor: m[2], meses: Number(m[3]), cents: Number(m[4]) };
+  const m = /^(k-(\d{1,2})-(\d{3,6})-[0-9a-f]{16})-([0-9a-f]{16})$/.exec(String(text ?? ''));
+  if (!m || !timingSafeEqual(Buffer.from(m[4]), Buffer.from(sign(secret, m[1])))) return null;
+  return { meses: Number(m[2]), cents: Number(m[3]) };
+}
+// A key sai do pagamento: o site e o bot chegam na mesma sem precisar combinar. Sem as letras que confundem (I, L, O e U).
+const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', shape = (k) => `VORTCY-${k.match(/.{4}/g).join('-')}`;
+export const keyOf = (secret, reference) => shape([...createHmac('sha256', `key:${secret}`).update(String(reference)).digest().subarray(0, 16)].map((n) => ABC[n % 32]).join(''));
+// Aceita minúscula, espaço, sem traço e a troca comum de O por 0 e de I ou L por 1.
+export function readKey(text) {
+  const k = String(text ?? '').toUpperCase().replace(/[^A-Z0-9]/g, '').replace(/^VORTCY/, '').replace(/O/g, '0').replace(/[IL]/g, '1');
+  return k.length === 16 && [...k].every((c) => ABC.includes(c)) ? shape(k) : null;
 }
