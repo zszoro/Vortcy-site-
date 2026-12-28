@@ -15,16 +15,16 @@ export function unwrap(secret, text) {
     return JSON.parse(Buffer.concat([d.update(raw.subarray(28)), d.final()]).toString('utf8'));
   } catch { return null; }
 }
-// Referência do pagamento no Mercado Pago: meses, centavos, sorteio e assinatura. Cabe nos 64 caracteres que ele aceita.
+// Referência do pagamento no Mercado Pago: tipo (k, ou c para a key que deixa o bot com a cara do cliente), meses, centavos, sorteio e assinatura. Cabe nos 64 caracteres que ele aceita.
 const sign = (secret, body) => createHmac('sha256', `pedido:${secret}`).update(body).digest('hex').slice(0, 16);
-export function ticket(secret, { meses, cents }) {
-  const body = `k-${meses}-${cents}-${randomBytes(8).toString('hex')}`;
+export function ticket(secret, { meses, cents, cara = false }) {
+  const body = `${cara ? 'c' : 'k'}-${meses}-${cents}-${randomBytes(8).toString('hex')}`;
   return `${body}-${sign(secret, body)}`;
 }
 export function readTicket(secret, text) {
-  const m = /^(k-(\d{1,2})-(\d{3,6})-[0-9a-f]{16})-([0-9a-f]{16})$/.exec(String(text ?? ''));
+  const m = /^([kc]-(\d{1,2})-(\d{3,6})-[0-9a-f]{16})-([0-9a-f]{16})$/.exec(String(text ?? ''));
   if (!m || !timingSafeEqual(Buffer.from(m[4]), Buffer.from(sign(secret, m[1])))) return null;
-  return { meses: Number(m[2]), cents: Number(m[3]) };
+  return { meses: Number(m[2]), cents: Number(m[3]), ...(m[1][0] === 'c' && { cara: true }) };
 }
 // A key sai do pagamento: o site e o bot chegam na mesma sem precisar combinar. Sem as letras que confundem (I, L, O e U).
 const ABC = '0123456789ABCDEFGHJKMNPQRSTVWXYZ', shape = (k) => `VORTCY-${k.match(/.{4}/g).join('-')}`;

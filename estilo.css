@@ -197,3 +197,36 @@ textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:0;bord
 @media(max-width:560px){.certos{columns:1}.certos li{padding-block:.42em}}
 @media(max-width:400px){.pix{grid-template-columns:110px minmax(0,1fr);gap:14px}.pix canvas{width:110px;height:110px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}.esteira{overflow-x:auto}}
+
+/* Minha conta e os dois tipos de key */
+.tempos small{font-size:15px;line-height:1.35;font-weight:500;margin-top:4px;text-wrap:pretty}
+.papelada.conta>*{max-width:760px}.conta h1{margin-bottom:22px}.conta .marca{margin-bottom:20px}
+.conta h2{margin:0 0 8px;font-size:28px}.conta p{max-width:62ch}.conta .grande{font-size:22px;line-height:1.35;margin-bottom:20px}
+.conta .linha{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:center;margin-top:12px}.conta .linha .botao{flex:none;order:0;min-height:54px;font-size:17px;padding-inline:24px}
+.quem{display:flex;align-items:center;gap:12px;margin-bottom:26px}.quem img{border-radius:50%;background:var(--roxo)}.quem b{font-size:19px;overflow-wrap:anywhere}.quem .trocar{margin-left:auto}
+#peloBot{margin-top:34px}#aviso{margin-bottom:18px;padding:14px 18px;border-radius:3px;background:var(--tinta);color:#fff;font-weight:600}#aviso.bom{background:var(--roxo)}
+.conta input:not([type=file]),.conta textarea{width:100%;padding:15px 16px;border:2px solid var(--tinta);border-radius:3px;background:#fff;color:var(--tinta);font:500 17px/1.4 Franklin,Arial,sans-serif;resize:vertical}
+.conta ::placeholder{color:#6b6078;opacity:1}.conta :focus-visible{outline-color:var(--roxo)}
+.conta label{font-weight:700;font-size:17px}.conta label:not(.fora)>*{margin-top:6px;font-weight:500}.fora{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.gratis{margin:0 0 30px;padding:24px;background:#fff;border-radius:3px}.gratis .key{border:3px dashed var(--roxo);font:700 clamp(15px,4.3vw,22px)/1.2 ui-monospace,Consolas,Menlo,monospace;text-align:center}
+.servidores{display:flex;gap:10px;overflow-x:auto;padding:4px 4px 12px;margin:0 -4px 24px;scrollbar-width:thin}
+.servidores button{flex:none;display:flex;align-items:center;gap:12px;max-width:260px;padding:10px 16px 10px 10px;border:0;border-radius:3px;background:#ffffff80;text-align:left;cursor:pointer}
+.servidores button:hover{background:#fff}.servidores [aria-selected=true]{background:#fff;box-shadow:inset 0 0 0 3px var(--tinta)}
+.servidores img,.semIcone{width:44px;height:44px;border-radius:3px;flex:none}.semIcone{display:grid;place-items:center;background:var(--roxo);color:#fff;font:400 24px Anton,sans-serif}
+.servidores b,.servidores small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.servidores small{font-size:14px}
+.prazo{margin-bottom:22px}.faltam{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 14px}.faltam b{font:400 clamp(84px,20vw,132px)/1.1 Anton,Impact,sans-serif;color:var(--roxo);text-transform:uppercase;font-variant-numeric:tabular-nums}.faltam span{font-size:clamp(20px,5vw,26px);font-weight:700;line-height:1.2;overflow-wrap:anywhere}
+.regua{display:grid;grid-template-columns:repeat(30,1fr);gap:3px;margin:6px 0 14px}.regua i{height:22px;background:#12061f26}.regua .vem{background:var(--roxo)}.regua .fim{background:var(--tinta)}
+#comecar{margin-bottom:26px}.usarKey .linha input{flex:1 1 300px;width:auto;font-family:ui-monospace,Consolas,Menlo,monospace}.conta .miudo{font-size:15px;margin-top:12px}
+.papo,.cara{margin-top:52px;padding-top:30px;border-top:3px solid var(--tinta)}
+.falasIa{max-height:min(560px,70vh);overflow-y:auto;overscroll-behavior:contain;display:grid;gap:12px;align-content:start;margin:20px 0 14px;padding:18px;background:var(--tinta);color:#fff;border-radius:3px}
+.dito{max-width:88%;padding:12px 16px;background:#2b1746;border-radius:3px;overflow-wrap:anywhere}.dito p{font-size:16px;line-height:1.5}.minha{justify-self:end;background:var(--roxo)}.ruim{box-shadow:inset 4px 0 0 #ff8f8f}.dito code{padding:1px 5px;background:#0005;border-radius:3px;font:500 14px ui-monospace,Consolas,monospace}
+.dito summary{min-height:44px;display:flex;align-items:center;cursor:pointer;text-decoration:underline;text-underline-offset:4px}.dito details p{max-height:300px;overflow-y:auto;font-size:15px}
+.opcoes{display:flex;flex-wrap:wrap;gap:10px;margin-top:14px}.opcoes .botao{background:#fff;color:var(--tinta)}.opcoes .verde{background:var(--papel)}.opcoes .vermelho{background:#ff9c9c}.opcoes .cinza{background:none;color:#fff;box-shadow:inset 0 0 0 2px #fff8}.opcoes .botao:hover{background:#fff;color:var(--tinta)}
+.falasIa:focus-visible,.falasIa :focus-visible{outline-color:#fff}.pensa p::after{content:"";display:inline-block;width:1.4em;text-align:left;animation:pensa 1.2s steps(1) infinite}@keyframes pensa{0%{content:"."}33%{content:".."}66%{content:"..."}}
+.ideias{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 14px}.ideias button{min-height:44px;padding:8px 16px;border:2px solid var(--tinta);border-radius:3px;background:none;font-weight:600;cursor:pointer}.ideias button:hover{background:#fff}
+#papo{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:stretch}
+.amostra{position:relative;display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin:20px 0;padding:18px;background:#1e1f26;color:#fff;border-radius:3px;overflow:hidden}.amostra>img{width:48px;height:48px;border-radius:50%;object-fit:cover}.amostra>div:last-child{flex:1}.amostra b{overflow-wrap:anywhere}.amostra i{margin-left:8px;padding:2px 5px;border-radius:3px;background:#5865f2;font:700 11px/1 Franklin,Arial,sans-serif}.amostra span{display:block;font-size:16px}.amostraCapa{flex:0 0 calc(100% + 36px);margin:-18px -18px 0;aspect-ratio:17/6;background:center/cover}
+#caraForma{display:grid;gap:18px}.imagens{display:grid;grid-template-columns:1fr 1fr;gap:18px}.imagens input{display:block;max-width:100%;font-size:15px}.imagens input::file-selector-button{min-height:44px;margin-right:12px;padding:8px 16px;border:2px solid var(--tinta);border-radius:3px;background:#fff;color:var(--tinta);font:600 15px Franklin,Arial,sans-serif;cursor:pointer}
+@media(max-width:620px){.conta .linha .botao{flex:1 1 100%}.imagens,#papo{grid-template-columns:minmax(0,1fr)}.dito{max-width:96%}}
+@media(prefers-reduced-motion:reduce){.pensa p::after{animation:none;content:"..."}}
+#papo textarea{display:block;margin:0}.tempos b{padding-right:26px}

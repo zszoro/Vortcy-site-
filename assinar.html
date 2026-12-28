@@ -20,7 +20,7 @@
 <section class="palco" id="inicio">
   <canvas class="cena" id="cena" aria-hidden="true"></canvas>
   <div class="chefe gorila" id="chefe"><div class="respira"><img class="corpo" src="/img/gorila/corpo.webp" srcset="/img/gorila/corpo-640.webp 640w, /img/gorila/corpo.webp 1024w" sizes="(max-width:820px) 90vw, 46vw" width="1024" height="1024" alt="O gorila do Vortcy atrás do balcão"><div class="testa"><div class="cabeca"><img src="/img/gorila/cabeca.webp" srcset="/img/gorila/cabeca-640.webp 640w, /img/gorila/cabeca.webp 1024w" sizes="(max-width:820px) 90vw, 46vw" width="1024" height="1024" alt=""><img class="palpebra" src="/img/gorila/palpebra.webp" srcset="/img/gorila/palpebra-640.webp 640w, /img/gorila/palpebra.webp 1024w" sizes="(max-width:820px) 90vw, 46vw" width="1024" height="1024" alt=""><i class="olho"></i><i class="olho"></i></div><div class="chapeu"><div class="copa"><img src="/img/gorila/chapeu.webp" srcset="/img/gorila/chapeu-640.webp 640w, /img/gorila/chapeu.webp 1024w" sizes="(max-width:820px) 90vw, 46vw" width="1024" height="1024" alt=""></div></div></div></div></div>
-  <header class="topo"><a class="marca" href="/">Vortcy</a><a class="botao claro" data-testar>Testar grátis</a></header>
+  <header class="topo"><a class="marca" href="/">Vortcy</a><a class="botao claro" href="/conta">Minha conta</a></header>
 </section>
 <div class="folha papelada">
     <div class="pedido">
@@ -36,9 +36,10 @@
 
       <form id="escolha" hidden>
         <p class="grande">Você paga no Pix e a sua key aparece aqui na hora. Com ela, o Vortcy fica liberado no seu servidor.</p>
+        <fieldset><legend>Qual key?</legend><div class="tempos" id="tipos"></div></fieldset>
         <fieldset><legend>Por quanto tempo?</legend><div class="tempos" id="tempos"></div></fieldset>
         <button class="botao" id="gerar">Gerar o Pix</button>
-        <p class="miudo">Cada key vale em um servidor. Não renova sozinho. Se você se arrepender em até 7 dias, devolvemos o valor. Ao pagar, você aceita os <a href="/termos">termos de uso</a>.</p>
+        <p class="miudo">Quer testar antes? <a href="/conta">Pegue sua key grátis de 3 dias</a>. Cada key vale em um servidor. Não renova sozinho. Se você se arrepender em até 7 dias, devolvemos o valor. Ao pagar, você aceita os <a href="/termos">termos de uso</a>.</p>
       </form>
 
       <section id="pix" hidden>
@@ -65,7 +66,7 @@
         <p class="grande" id="fim"></p>
         <ol class="usar">
           <li>Coloque o Vortcy no seu servidor, se ele ainda não estiver lá. <a data-testar>Adicionar o bot</a></li>
-          <li>No servidor, digite <b>/ativar</b> e cole a key.</li>
+          <li>No servidor, digite <b>/ativar</b> e cole a key. Se preferir, ative pelo site, em <a href="/conta">Minha conta</a>.</li>
           <li>Pronto, está liberado.</li>
         </ol>
         <p>Guarde a key e o comprovante do Pix. Não mostre a key para ninguém: quem usar primeiro fica com ela.</p>

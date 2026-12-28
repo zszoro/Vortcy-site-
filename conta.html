@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Minha conta no Vortcy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Veja quantos dias faltam, ative sua key, troque a cara do bot e converse com a IA sobre o seu servidor.">
+<meta name="theme-color" content="#12061f">
+<meta name="referrer" content="no-referrer">
+<link rel="canonical" href="https://vortcy.tech/conta">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="preload" href="/fontes/Anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main class="papelada conta">
+  <a class="marca" href="/">Vortcy</a>
+  <div class="quem" id="quem" hidden><img id="foto" alt="" width="44" height="44"><b id="nome"></b><button type="button" class="trocar" id="sair">Sair</button></div>
+  <h1>Minha conta</h1>
+  <p id="carregando" role="status">Abrindo a sua conta.</p>
+  <p id="aviso" role="alert" hidden></p>
+
+  <section id="entrar" hidden>
+    <p class="grande">Entre com a sua conta do Discord para ver os seus servidores, usar a sua key e mandar no bot daqui.</p>
+    <button type="button" class="botao" id="comDiscord" hidden>Entrar com o Discord</button>
+    <div id="peloBot">
+      <h2>Entrar pelo bot</h2>
+      <ol class="usar">
+        <li>No servidor em que o Vortcy está, digite <b>/assinar</b>.</li>
+        <li>Toque em <b>Abrir no site</b>.</li>
+        <li>O bot mostra um link só para você. Ele abre esta página já dentro da sua conta.</li>
+      </ol>
+      <p>O bot ainda não está no seu servidor? <a data-testar>Adicionar o Vortcy</a></p>
+    </div>
+  </section>
+
+  <section id="confirma" hidden>
+    <p class="grande">Entrar como <b id="confirmaNome"></b>?</p>
+    <div class="linha"><button type="button" class="botao" id="confirmaSim">Entrar</button><button type="button" class="trocar" id="confirmaNao">Não sou eu</button></div>
+  </section>
+
+  <div id="dentro" hidden>
+    <section class="gratis" id="gratis" hidden>
+      <p class="grande" id="gratisTexto"></p>
+      <input class="key" id="gratisKey" readonly spellcheck="false" aria-label="Sua key de 3 dias" hidden>
+      <div class="linha"><button type="button" class="botao" id="pegar">Pegar minha key de 3 dias</button><a class="botao claro" data-testar>Adicionar o bot</a></div>
+    </section>
+
+    <section id="nenhum" hidden>
+      <h2>Nenhum servidor seu por aqui</h2>
+      <p>Aparecem aqui os servidores em que você é dono ou administrador e o Vortcy já está. Depois de adicionar, volte e atualize.</p>
+      <div class="linha"><a class="botao" data-testar>Adicionar o bot</a><button type="button" class="trocar" id="atualizar">Atualizar</button></div>
+    </section>
+
+    <div class="servidores" id="servidores" role="tablist" aria-label="Seus servidores"></div>
+
+    <section id="painel" hidden>
+      <div class="prazo">
+        <p class="faltam"><b id="dias"></b><span id="diasTexto"></span></p>
+        <div class="regua" id="regua" aria-hidden="true"></div>
+        <p id="ate"></p>
+      </div>
+      <button type="button" class="botao" id="comecar" hidden>Começar 3 dias grátis aqui</button>
+      <form id="usar" class="usarKey">
+        <label for="key">Usar uma key neste servidor</label>
+        <div class="linha"><input id="key" name="key" placeholder="VORTCY-XXXX-XXXX-XXXX-XXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="40" list="minhas"><button class="botao">Ativar</button></div>
+        <datalist id="minhas"></datalist>
+        <p class="miudo">Não tem? <a href="/assinar">Comprar uma key</a>. Se ainda faltam dias, eles somam.</p>
+      </form>
+
+      <section class="papo" aria-labelledby="papoTitulo">
+        <h2 id="papoTitulo">Falar com a IA</h2>
+        <p>Pergunte sobre o servidor ou peça uma mudança. Antes de mexer em algo, ela mostra o que vai fazer e espera você confirmar.</p>
+        <div class="falasIa" id="falas" role="log" aria-live="polite" tabindex="0" aria-label="Conversa"></div>
+        <div class="ideias" id="ideias"></div>
+        <form id="papo"><label class="fora" for="texto">Mensagem para a IA</label><textarea id="texto" rows="2" maxlength="1500" placeholder="Ex.: cria um canal de sorteios só para clientes"></textarea><button class="botao">Enviar</button></form>
+      </section>
+
+      <section class="cara" aria-labelledby="caraTitulo">
+        <h2 id="caraTitulo">O bot com a sua cara</h2>
+        <p id="caraTexto"></p>
+        <div class="amostra" aria-hidden="true"><div class="amostraCapa" id="aCapa"></div><img id="aFoto" alt="" width="48" height="48"><div><b id="aNome"></b><i>APP</i><span>Pedido entregue. Obrigado pela compra!</span></div></div>
+        <a class="botao" id="caraComprar" href="/assinar#cara">Quero a key com a minha cara</a>
+        <form id="caraForma" hidden>
+          <label>Nome<input id="caraNome" maxlength="32" placeholder="Vortcy" autocomplete="off"></label>
+          <label>Descrição do perfil<textarea id="caraBio" rows="2" maxlength="190"></textarea></label>
+          <div class="imagens"><label>Foto<input type="file" id="caraFoto" accept="image/png,image/jpeg,image/webp,image/gif"></label><label>Capa<input type="file" id="caraCapa" accept="image/png,image/jpeg,image/webp,image/gif"></label></div>
+          <div class="linha"><button class="botao">Salvar no servidor</button><button type="button" class="trocar" id="caraNormal" hidden>Voltar ao normal</button></div>
+          <p class="miudo">Vale só neste servidor. O @ do bot e a etiqueta APP são do Discord e não mudam.</p>
+        </form>
+      </section>
+    </section>
+  </div>
+</main>
+<footer><a class="marca" href="/">Vortcy</a><p>A sua conta do Discord só serve para mostrar os servidores em que você manda.</p><p data-vendedor hidden></p><nav aria-label="Documentos"><a href="/">Início</a><a href="/assinar">Comprar key</a><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
+<script type="module" src="/conta.js"></script>
+</body>
+</html>

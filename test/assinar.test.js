@@ -14,7 +14,7 @@ globalThis.fetch = async (url, o = {}) => {
 };
 const post = async (x, ip = '1') => { const r = await POST(new Request('https://x/api/assinar', { method: 'POST', headers: { 'x-real-ip': ip }, body: JSON.stringify(x) })); return { s: r.status, ...await r.json() }; };
 const get = async (q = '') => (await GET(new Request(`https://x/api/assinar?${q}`))).json();
-const conta = (x) => ({ em: Date.now(), chave: 'CHAVE-SECRETA', preco: 990, meses: [1, 3], ...x });
+const conta = (x) => ({ em: Date.now(), chave: 'CHAVE-SECRETA', preco: 990, cara: 1490, meses: [1, 3], ...x });
 
 test('conta: sem o bot não vende; falsa ou velha não entra', async () => {
   assert.deepEqual(await get(), { ligado: false });
@@ -23,7 +23,7 @@ test('conta: sem o bot não vende; falsa ou velha não entra', async () => {
   assert.equal((await post({ caixa: wrap('segredo-do-teste', conta({ em: Date.now() - 300_000 })) })).s, 403);
   assert.equal((await post({ caixa: 'lixo' })).s, 403);
   assert.equal((await post({ caixa: wrap('segredo-do-teste', conta()) })).s, 200);
-  assert.deepEqual(await get(), { ligado: true, preco: 990, meses: [1, 3] });
+  assert.deepEqual(await get(), { ligado: true, preco: 990, cara: 1490, meses: [1, 3] });
 });
 test('key: só aparece com o Pix aprovado, no valor certo e do pedido certo', async () => {
   const a = await post({ meses: 3, cents: 1, preco: 1 }), ver = (id = a.id, pedido = a.pedido) => get(`pix=${id}&pedido=${pedido}`);
@@ -38,7 +38,7 @@ test('key: só aparece com o Pix aprovado, no valor certo e do pedido certo', as
   assert.deepEqual(await ver(), { status: 'pending' }); // pagou menos
   bill.transaction_amount = 29.7;
   const d = await ver();
-  assert.deepEqual(d, { status: 'approved', key: keyOf('segredo-do-teste', a.pedido), meses: 3 });
+  assert.deepEqual(d, { status: 'approved', key: keyOf('segredo-do-teste', a.pedido), meses: 3, cara: false });
   assert.match(d.key, /^VORTCY(-[0-9A-HJKMNP-TV-Z]{4}){4}$/);
   assert.equal((await ver()).key, d.key); // recarregar mostra a mesma
   assert.equal((await ver(a.id, a.pedido.slice(0, -1))).erro, 'fora');
@@ -53,4 +53,12 @@ test('key: só aparece com o Pix aprovado, no valor certo e do pedido certo', as
 test('limite: a mesma pessoa não abre Pix sem parar', async () => {
   for (let n = 0; n < 8; n++) await post({ meses: 1 }, '9');
   assert.equal((await post({ meses: 1 }, '9')).s, 429);
+});
+
+test('key com a cara do cliente: preço próprio, e o tipo vai assinado no pedido', async () => {
+  const a = await post({ meses: 1, tipo: 'cara', cara: 1 });
+  assert.equal(made.at(-1).b.transaction_amount, 14.9);
+  assert.deepEqual(readTicket('segredo-do-teste', a.pedido), { meses: 1, cents: 1490, cara: true });
+  Object.assign(bills.get(a.id), { status: 'approved' });
+  assert.equal((await get(`pix=${a.id}&pedido=${a.pedido}`)).cara, true);
 });
