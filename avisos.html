@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Avisos do Vortcy</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12061f">
+<meta name="referrer" content="strict-origin">
+<meta name="apple-mobile-web-app-title" content="Vortcy">
+<link rel="manifest" href="/avisos.webmanifest">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="apple-touch-icon" href="/img/icone-512.png">
+<link rel="preload" href="/fontes/Anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+<style>.passos{margin:0 0 24px;padding-left:1.3em;font-size:19px;line-height:1.5}.passos li{margin-bottom:10px}#codigo{text-transform:uppercase;letter-spacing:.12em;font:700 26px/1.3 ui-monospace,Consolas,Menlo,monospace}.guarda{display:inline-block;padding:10px 18px;border:3px dashed var(--roxo);background:#fff;font:700 26px/1.2 ui-monospace,Consolas,Menlo,monospace;letter-spacing:.12em}</style>
+</head>
+<body>
+<main class="papelada conta">
+  <a class="marca" href="/">Vortcy</a>
+  <h1>Avisos de venda</h1>
+  <p id="aviso" role="alert" hidden></p>
+
+  <section id="carregando"><p role="status">Vendo se este aparelho aceita avisos.</p></section>
+
+  <section id="iphone" hidden>
+    <p class="grande">No iPhone, o aviso só chega se o Vortcy estiver na Tela de Início.</p>
+    <ol class="passos">
+      <li>Abra esta página no <b>Safari</b>. Dentro do Discord não funciona.</li>
+      <li>Toque em <b>Compartilhar</b> e em <b>Adicionar à Tela de Início</b>.</li>
+      <li>Abra o Vortcy pelo ícone novo e digite o código lá.</li>
+    </ol>
+    <p id="guardar" hidden>O seu código é <span class="guarda" id="mostrado"></span></p>
+    <p class="miudo">Precisa do iOS 16.4 ou mais novo.</p>
+  </section>
+
+  <form id="ligar" hidden>
+    <p class="grande">Este aparelho recebe uma notificação a cada venda, mesmo com a página fechada.</p>
+    <label for="codigo">Código</label>
+    <div class="linha"><input id="codigo" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-2345" required><button class="botao">Ligar avisos</button></div>
+    <p class="miudo">O dono do bot pega o código no Discord, com /gerar avisos.</p>
+  </form>
+
+  <section id="ligado" hidden>
+    <p class="grande">Os avisos estão ligados neste aparelho.</p>
+    <p>Pode fechar esta página. No iPhone, não apague o ícone da Tela de Início: sem ele, os avisos param.</p>
+    <div class="linha"><button type="button" class="trocar" id="desligar">Desligar neste aparelho</button></div>
+  </section>
+
+  <section id="semjeito" hidden><p class="grande" id="motivo"></p></section>
+</main>
+<script type="module" src="/avisos.js"></script>
+</body>
+</html>
