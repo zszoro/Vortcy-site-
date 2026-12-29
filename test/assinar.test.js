@@ -8,11 +8,11 @@ const { keyOf, readTicket, wrap } = await import('../api/_caixa.js');
 const made = [], bills = new Map();
 globalThis.fetch = async (url, o = {}) => {
   const u = String(url), res = (x, status = 200) => Response.json(x, { status });
-  if (u.endsWith('/v1/payments')) { const b = JSON.parse(o.body), id = 1000 + made.length; made.push({ b, h: o.headers }); bills.set(String(id), { id, status: 'pending', external_reference: b.external_reference, transaction_amount: b.transaction_amount }); return res({ id, point_of_interaction: { transaction_data: { qr_code: `PIX-${id}`, qr_code_base64: 'AA' } } }); }
+  if (u.endsWith('/v1/payments')) { const b = JSON.parse(o.body), id = 1000 + made.length; if (b.payer.email === 'dono@loja.com') return res({ message: 'payer igual ao vendedor' }, 400); made.push({ b, h: o.headers }); bills.set(String(id), { id, status: 'pending', external_reference: b.external_reference, transaction_amount: b.transaction_amount }); return res({ id, point_of_interaction: { transaction_data: { qr_code: `PIX-${id}`, qr_code_base64: 'AA' } } }); }
   const id = u.split('/').at(-1);
   return bills.has(id) ? res(bills.get(id)) : res({}, 404);
 };
-const post = async (x, ip = '1') => { const r = await POST(new Request('https://x/api/assinar', { method: 'POST', headers: { 'x-real-ip': ip }, body: JSON.stringify(x) })); return { s: r.status, ...await r.json() }; };
+const post = async (x, ip = '1') => { const r = await POST(new Request('https://x/api/assinar', { method: 'POST', headers: { 'x-real-ip': ip }, body: JSON.stringify(x.caixa ? x : { email: 'ana@gmail.com', ...x }) })); return { s: r.status, ...await r.json() }; };
 const get = async (q = '') => (await GET(new Request(`https://x/api/assinar?${q}`))).json();
 const conta = (x) => ({ em: Date.now(), chave: 'CHAVE-SECRETA', preco: 990, cara: 1490, meses: [1, 3], ...x });
 
@@ -61,4 +61,14 @@ test('key com a cara do cliente: preço próprio, e o tipo vai assinado no pedid
   assert.deepEqual(readTicket('segredo-do-teste', a.pedido), { meses: 1, cents: 1490, cara: true });
   Object.assign(bills.get(a.id), { status: 'approved' });
   assert.equal((await get(`pix=${a.id}&pedido=${a.pedido}`)).cara, true);
+});
+
+test('e-mail: obrigatório, vai no pedido, e o do próprio vendedor não trava a venda', async () => {
+  for (const email of ['', 'ana', 'ana@', 'ana@gmail', 'a b@gmail.com', '<x>@gmail.com', `${'a'.repeat(99)}@gmail.com`, 5, null]) assert.equal((await post({ meses: 1, email }, '20')).s, 400, String(email));
+  assert.equal((await post({ meses: 1, email: ' Bia.Lima+x@Hotmail.com.br ' }, '20')).s, 200);
+  assert.deepEqual([made.at(-1).b.payer.email, made.at(-1).b.metadata], ['bia.lima+x@hotmail.com.br', { email: 'bia.lima+x@hotmail.com.br' }]);
+  const a = await post({ meses: 1, email: 'dono@loja.com' }, '20');
+  assert.equal(a.s, 200);
+  assert.match(made.at(-1).b.payer.email, /^cliente\.\w+@example\.com$/); assert.equal(made.at(-1).b.metadata.email, 'dono@loja.com');
+  assert.doesNotMatch(JSON.stringify(a), /loja\.com/);
 });

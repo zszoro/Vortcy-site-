@@ -25,7 +25,7 @@
 <div class="folha papelada">
     <div class="pedido">
       <h1>Assinar o Vortcy</h1>
-      <p id="carregando" role="status">Abrindo o caixa.</p>
+      <p id="carregando" role="status" hidden>Abrindo o caixa.</p>
 
       <section id="fechado" hidden>
         <p class="grande">A venda está fechada agora. Você pode testar 3 dias grátis enquanto isso.</p>
@@ -38,39 +38,38 @@
         <p class="grande">Você paga no Pix e a sua key aparece aqui na hora. Com ela, o Vortcy fica liberado no seu servidor.</p>
         <fieldset><legend>Qual key?</legend><div class="tempos" id="tipos"></div></fieldset>
         <fieldset><legend>Por quanto tempo?</legend><div class="tempos" id="tempos"></div></fieldset>
+        <div class="correio"><label for="email">Seu e-mail</label>
+        <input id="email" type="email" inputmode="email" autocomplete="email" maxlength="100" placeholder="voce@gmail.com" required aria-describedby="porque">
+        <p class="miudo" id="porque">Serve para achar a sua compra se você perder a key. Confira se está certo. Não mandamos propaganda.</p></div>
         <button class="botao" id="gerar">Gerar o Pix</button>
         <p class="miudo">Quer testar antes? <a href="/conta">Pegue sua key grátis de 3 dias</a>. Cada key vale em um servidor. Não renova sozinho. Se você se arrepender em até 7 dias, devolvemos o valor. Ao pagar, você aceita os <a href="/termos">termos de uso</a>.</p>
       </form>
 
-      <section id="pix" hidden>
-        <p class="grande">Pague <b id="valor"></b> por uma key de <span id="tempo"></span></p>
-        <div class="cupom">
+      <section id="pix" class="guiche" hidden>
+        <div class="relogio"><p>Seu Pix vence em</p><b id="falta" role="timer" aria-label="Tempo para pagar">30:00</b><div class="corda" aria-hidden="true"><i id="corda"></i></div></div>
+        <div class="bilhete">
+          <div class="conta"><p>Pague</p><p class="total" id="valor"></p><p>Key de <span id="tempo"></span></p></div>
+          <button class="botao" type="button" id="copiar">Copiar o código Pix</button>
+          <p class="vez" id="espera" role="status">Esperando o seu pagamento</p>
           <img id="qr" alt="QR Code do Pix" width="240" height="240">
-          <div>
-            <button class="botao" type="button" id="copiar">Copiar o código Pix</button>
-            <p>No aplicativo do banco, escolha Pix copia e cola. No computador, aponte a câmera do banco para o QR.</p>
-            <p>Fique nesta página: a key aparece aqui.</p>
-            <p id="espera" role="status"></p>
-          </div>
+          <ol class="rapido"><li>Copie o código, ou aponte a câmera do banco para o QR.</li><li>No aplicativo do banco, escolha <b>Pix copia e cola</b>.</li><li>Volte para cá. A key aparece sozinha.</li></ol>
         </div>
-        <label for="codigo">Código copia e cola</label>
-        <textarea id="codigo" readonly rows="3"></textarea>
-        <button type="button" class="trocar" id="voltar">Voltar e escolher outro tempo</button>
+        <details><summary>Ver o código inteiro</summary><label class="fora" for="codigo">Código copia e cola</label><textarea id="codigo" readonly rows="4"></textarea></details>
+        <button type="button" class="trocar" id="voltar">Voltar e mudar a compra</button>
       </section>
 
-      <section id="pago" hidden tabindex="-1">
-        <p class="carimbo" aria-hidden="true">Pago</p>
-        <label for="key">Esta é a sua key</label>
-        <input id="key" class="key" readonly spellcheck="false">
-        <button class="botao" type="button" id="copiarKey">Copiar a key</button>
-        <p class="grande" id="fim"></p>
-        <ol class="usar">
-          <li>Coloque o Vortcy no seu servidor, se ele ainda não estiver lá. <a data-testar>Adicionar o bot</a></li>
-          <li>No servidor, digite <b>/ativar</b> e cole a key. Se preferir, ative pelo site, em <a href="/conta">Minha conta</a>.</li>
-          <li>Pronto, está liberado.</li>
-        </ol>
-        <p>Guarde a key e o comprovante do Pix. Não mostre a key para ninguém: quem usar primeiro fica com ela.</p>
-        <button type="button" class="trocar" id="outra">Comprar outra key</button>
+      <section id="pago" class="guiche" hidden tabindex="-1">
+        <div class="relogio"><p>Pagamento confirmado</p><b>PAGO!</b></div>
+        <div class="bilhete">
+          <label for="key">A sua key</label>
+          <input id="key" class="key" readonly spellcheck="false">
+          <a class="botao" id="adicionar" target="_blank" rel="noopener">Copiar a key e adicionar o bot</a>
+          <p class="vez parado" id="correio" role="status" hidden></p>
+          <ol class="rapido"><li>Escolha o seu servidor no Discord e autorize.</li><li>No servidor, digite <b>/ativar</b> e cole a key.</li><li>Digite <b>/painel</b> e toque em <b>Configurar tudo</b>.</li></ol>
+          <p id="fim"></p>
+        </div>
+        <div class="linha"><button class="trocar" type="button" id="copiarKey">Só copiar a key</button><a class="trocar" href="/conta">Já tenho o bot, ativar pelo site</a><button type="button" class="trocar" id="outra">Comprar outra key</button></div>
+        <p class="miudo">Guarde a key e o comprovante do Pix. Não mostre a key para ninguém: quem usar primeiro fica com ela.</p>
       </section>
 
       <section id="guardadas" hidden>

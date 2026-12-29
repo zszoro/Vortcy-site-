@@ -1,9 +1,11 @@
-import './dados.js';
+import { SITE } from './dados.js';
 import { calmo, gorila, imprime, reticula } from './vida.js';
 
 const $ = (id) => document.getElementById(id), API = '/api/assinar', TELAS = ['carregando', 'fechado', 'escolha', 'pix', 'pago'];
 const reais = (c) => `R$ ${(c / 100).toFixed(2).replace('.', ',')}`;
-let conta = null, atual = null, relogio, olho, vez = 0;
+// Mostra a escolha na hora, com o preço do site. A resposta do caixa confirma ou corrige logo depois.
+const centavos = (t) => Number(String(t).replace(/\D/g, ''));
+let conta = { preco: centavos(SITE.preco), cara: centavos(SITE.cara), meses: [1, 3] }, atual = null, relogio, olho, vez = 0;
 const chefe = gorila($('chefe'));
 reticula($('cena')); imprime(document.querySelector('h1'));
 window.vivo = true;
@@ -57,21 +59,29 @@ function tempos() {
   const antes = Number(new FormData($('escolha')).get('meses')) || conta.meses[0], preco = precoDe(tipo());
   $('tempos').replaceChildren(...conta.meses.map((n) => {
     const l = document.createElement('label'), r = Object.assign(document.createElement('input'), { type: 'radio', name: 'meses', value: n, checked: n === antes });
+    r.onchange = total;
     l.append(r, Object.assign(document.createElement('b'), { textContent: `${n * 30} dias` }), Object.assign(document.createElement('span'), { textContent: reais(preco * n) }));
     return l;
   }));
+  total();
 }
+const total = () => { $('gerar').textContent = `Pagar ${reais(precoDe(tipo()) * (Number(new FormData($('escolha')).get('meses')) || 1))} no Pix`; };
 function abre(x) {
   atual = x; guarda(x); mostra('pix');
   $('valor').textContent = reais(x.cents); $('tempo').textContent = `${x.meses * 30} dias${x.cara ? ', com o bot com a sua cara' : ''}`;
   $('qr').hidden = !x.qr; if (x.qr) $('qr').src = `data:image/png;base64,${x.qr}`;
   $('codigo').value = x.codigo;
+  $('espera').textContent = 'Esperando o seu pagamento';
   clearInterval(relogio); relogio = setInterval(conta_tempo, 1000); conta_tempo();
-  clearTimeout(olho); olho = setTimeout(vigia, 4000, ++vez);
+  clearTimeout(olho); olho = setTimeout(vigia, 3000, ++vez);
+  $('pix').scrollIntoView({ block: 'start', behavior: calmo() ? 'auto' : 'smooth' });
 }
 function conta_tempo() {
   const s = Math.max(0, Math.round((atual.vence - Date.now()) / 1000));
-  $('espera').textContent = s ? `Esperando o pagamento. Vence em ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}.` : 'Esse Pix venceu. Volte e gere outro.';
+  $('falta').textContent = `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+  $('corda').style.transform = `scaleX(${Math.min(1, s / 1800)})`;
+  $('pix').classList.toggle('fim', s < 300); $('copiar').disabled = !s;
+  if (!s) { clearInterval(relogio); $('espera').textContent = 'Esse Pix venceu. Se você já pagou, espere aqui: a key ainda aparece. Se não pagou, volte e gere outro.'; }
 }
 async function vigia(minha) {
   if (minha !== vez) return;
@@ -82,30 +92,46 @@ async function vigia(minha) {
     if (minha !== vez) return;
     if (d?.key) return pronto(d);
   }
-  if (Date.now() < x.vence + 5 * 60_000) olho = setTimeout(vigia, 5000, minha);
+  if (Date.now() < x.vence + 5 * 60_000) olho = setTimeout(vigia, 3000, minha);
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('pix').hidden) { clearTimeout(olho); vigia(++vez); } });
-function pronto({ key, meses: n, cara }) {
+function pronto({ key, meses: n, cara, correio }) {
+  const email = atual?.email ?? le('vortcy-pix')?.email;
   vez++; clearInterval(relogio); guarda(null); mostra('pago');
   if (!minhas().some((k) => k.key === key)) grava('vortcy-keys', [{ key, meses: n, em: Date.now() }, ...minhas()].slice(0, 20));
   desenhaKeys(key);
   $('key').value = key; $('fim').textContent = `Vale ${n * 30} dias, em um servidor.${cara ? ' Depois de ativar, troque o nome e a foto do bot em Minha conta.' : ''}`;
+  // Só diz que mandou quando o bot está mesmo com o e-mail ligado.
+  $('correio').hidden = !(correio && email); $('correio').textContent = `A key também está indo para ${email}. Se não achar, olhe no spam.`;
   $('pago').focus({ preventScroll: true }); $('inicio').scrollIntoView({ behavior: calmo() ? 'auto' : 'smooth' }); setTimeout(chefe.comemora, 350);
 }
+// Erro de digitação comum: sem isto, a pessoa perde o contato da própria compra.
+const CERTOS = { 'gmail.com': /^(?:g?mai?l?|gmaill|gnail|gmial|gamil|gmali)\.(?:com?|con|cm|com\.br)$/, 'hotmail.com': /^(?:hotmai?l?|hotmial|hormail|homail)\.(?:com?|con|cm)$/, 'outlook.com': /^(?:outloo?k?|outlok)\.(?:com?|con|cm)$/ };
+function quase(email) { const [nome, casa = ''] = email.toLowerCase().split('@'); for (const [certo, errado] of Object.entries(CERTOS)) if (casa !== certo && errado.test(casa)) return `${nome}@${certo}`; return ''; }
 const volta = () => { vez++; clearInterval(relogio); guarda(null); mostra('escolha'); };
 
 $('tempos').addEventListener('focusin', () => chefe.olha($('tempos'))); $('tempos').addEventListener('focusout', () => chefe.olha(null));
-$('escolha').onsubmit = (e) => { e.preventDefault(); ocupa($('gerar'), 'Gerando o Pix', async () => { const n = Number(new FormData($('escolha')).get('meses')); abre(await pede(API, { meses: n, tipo: tipo() })); }); };
+$('escolha').onsubmit = (e) => { e.preventDefault(); ocupa($('gerar'), 'Gerando o Pix', async () => { const n = Number(new FormData($('escolha')).get('meses')); const email = $('email').value.trim(), dica = quase(email);
+  if (dica && $('email').dataset.visto !== email) { $('email').dataset.visto = email; $('email').focus(); throw new Error(`Você quis dizer ${dica}? Se o seu e-mail está certo, toque em pagar de novo.`); }
+  const pedido = pede(API, { meses: n, tipo: tipo(), email });
+  // No celular, o código já sai copiado: é só abrir o banco. O navegador exige que a cópia comece no toque.
+  const copiou = matchMedia('(pointer:coarse)').matches && window.ClipboardItem && navigator.clipboard?.write ? navigator.clipboard.write([new ClipboardItem({ 'text/plain': pedido.then((x) => new Blob([x.codigo], { type: 'text/plain' })) })]).then(() => true, () => false) : false;
+  abre({ ...await pedido, email }); grava('vortcy-email', email);
+  if (await copiou) $('espera').textContent = 'Código copiado. Abra o aplicativo do banco e cole.'; }); };
 $('voltar').onclick = volta;
 $('copiar').onclick = () => copia(atual.codigo, $('copiar'), $('codigo'));
+$('adicionar').href = SITE.adicionar; $('adicionar').onclick = () => { copia($('key').value, $('copiarKey'), $('key')); };
 $('copiarKey').onclick = () => copia($('key').value, $('copiarKey'), $('key'));
 $('outra').onclick = () => { mostra('escolha'); desenhaKeys(); };
 
+tipos(); tempos(); { const e = le('vortcy-email'); if (typeof e === 'string') $('email').value = e; }
+if (!le('vortcy-pix')?.pedido) mostra('escolha');
 try {
-  conta = await pede(API);
+  const veio = await pede(API), mudou = veio.ligado && (veio.preco !== conta.preco || veio.cara !== conta.cara || String(veio.meses) !== String(conta.meses));
+  conta = veio;
   const pix = le('vortcy-pix');
-  if (conta.ligado) { tipos(); tempos(); }
-  mostra(conta.ligado ? 'escolha' : 'fechado'); desenhaKeys();
+  if (mudou) { tipos(); tempos(); }
+  if (!conta.ligado) mostra('fechado'); else if ($('pix').hidden) mostra('escolha'); desenhaKeys();
   // Pagou e fechou a aba? Ao voltar, a key aparece. Vale por um dia.
   if (pix?.pedido && Date.now() < pix.vence + DIA) {
     const d = await pede(`${API}?pix=${pix.id}&pedido=${pix.pedido}`).catch(() => null);

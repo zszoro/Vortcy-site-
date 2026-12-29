@@ -39,15 +39,18 @@ async function pay(chave, route = '', init = {}) {
   return p;
 }
 
-async function charge(conta, meses, cara) {
+const EMAIL = /^[a-z0-9._%+-]{1,64}@(?:[a-z0-9](?:[a-z0-9-]*[a-z0-9])?\.)+[a-z]{2,24}$/;
+async function charge(conta, meses, cara, email) {
   const cents = (cara ? conta.cara : conta.preco) * meses, pedido = ticket(token(), { meses, cents, cara }), vence = Date.now() + HOLD;
-  const p = await pay(conta.chave, '', {
+  const ask = (payer) => pay(conta.chave, '', {
     method: 'POST', headers: { 'x-idempotency-key': randomUUID() },
     body: JSON.stringify({
       transaction_amount: cents / 100, description: `Key do Vortcy: ${meses * 30} dias${cara ? ', com a sua cara' : ''}`, payment_method_id: 'pix', external_reference: pedido,
-      date_of_expiration: new Date(vence - 3 * HOUR).toISOString().replace('Z', '-03:00'), payer: { email: `cliente.${pedido.split('-')[3]}@example.com` },
+      date_of_expiration: new Date(vence - 3 * HOUR).toISOString().replace('Z', '-03:00'), payer: { email: payer }, metadata: { email },
     }),
   });
+  // O Mercado Pago recusa o e-mail do próprio vendedor, entre outros. O contato segue junto do pedido, e a venda não para.
+  const p = await ask(email).catch((e) => { if (!/Mercado Pago 4\d\d/.test(e.message) || /40[13]:/.test(e.message)) throw e; return ask(`cliente.${pedido.split('-')[3]}@example.com`); });
   const t = p.point_of_interaction?.transaction_data;
   if (!p.id || !t?.qr_code) throw new Error('Mercado Pago não devolveu o Pix');
   return { id: String(p.id), pedido, cents, meses, cara, vence, codigo: t.qr_code, qr: t.qr_code_base64 ?? '' };
@@ -57,7 +60,7 @@ async function look(conta, id, pedido, t) {
   const p = await pay(conta.chave, `/${encodeURIComponent(id)}`);
   if (p.external_reference !== pedido) return { status: 'fora' };
   if (p.status !== 'approved' || Math.round(Number(p.transaction_amount) * 100) < t.cents) return { status: p.status === 'approved' ? 'pending' : p.status };
-  return { status: 'approved', key: keyOf(token(), pedido), meses: t.meses, cara: Boolean(t.cara) };
+  return { status: 'approved', key: keyOf(token(), pedido), meses: t.meses, cara: Boolean(t.cara), ...(conta.correio && { correio: true }) };
 }
 
 export async function GET(request) {
@@ -81,8 +84,10 @@ export async function POST(request) {
   if (!conta) return json({ erro: 'A venda está fechada agora. Tente de novo mais tarde.' }, 503);
   if (cara && !conta.cara) return json({ erro: 'Essa key ainda não está à venda.' }, 400);
   if (!conta.meses.includes(meses)) return json({ erro: 'Escolha por quanto tempo.' }, 400);
+  const email = String(b?.email ?? '').trim().toLowerCase();
+  if (email.length > 100 || !EMAIL.test(email)) return json({ erro: 'Escreva o seu e-mail completo, como voce@gmail.com.' }, 400);
   if (!pace(`p:${request.headers.get('x-real-ip') ?? ''}`, 8)) return json({ erro: 'Muitos pedidos seguidos. Espere alguns minutos.' }, 429);
   try {
-    return json(await charge(conta, meses, cara));
+    return json(await charge(conta, meses, cara, email));
   } catch (e) { console.error('Assinar:', e.message); return json({ erro: 'Não consegui gerar o Pix agora. Tente de novo em um minuto.' }, 502); }
 }
