@@ -4,6 +4,7 @@ import { randomBytes } from 'node:crypto';
 import { getCache } from '@vercel/functions';
 import { unwrap, wrap } from './_caixa.js';
 import { discord, token } from './_discord.js';
+import { counts } from './_toques.js';
 
 const store = () => getCache({ namespace: 'vortcy-linha' }), ID = /^[\w-]{20,40}$/;
 const here = new Map(); // o mesmo processo costuma atender os dois lados: mais rápido do que a memória dividida
@@ -17,7 +18,7 @@ const rest = (ms) => new Promise((r) => setTimeout(r, ms));
 export async function fromBot(raw) {
   const d = token() && typeof raw === 'string' && raw.length < 400_000 ? unwrap(token(), raw) : null;
   if (!d || !(Math.abs(Date.now() - d.em) < 2 * 60_000)) return null;
-  if (d.tipo === 'sino' && /^\d+$/.test(d.canal) && /^\d+$/.test(d.mensagem)) { await put('sino', { canal: d.canal, mensagem: d.mensagem }, 25 * 60); return { ok: true }; }
+  if (d.tipo === 'sino' && /^\d+$/.test(d.canal) && /^\d+$/.test(d.mensagem)) { await put('sino', { canal: d.canal, mensagem: d.mensagem }, 25 * 60); return { ok: true, toques: await counts().catch(() => ({})) }; }
   if (!ID.test(d.id ?? '')) return null;
   if (d.tipo === 'pegar') { const caixa = await get(`p:${d.id}`); if (caixa) await drop(`p:${d.id}`); return { caixa: caixa ?? null }; }
   if (d.tipo === 'resposta') { await put(`r:${d.id}`, wrap(token(), { u: d.u, dados: d.dados }), 10 * 60); return { ok: true }; }

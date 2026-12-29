@@ -9,3 +9,4 @@ for (const a of document.querySelectorAll('[data-testar]')) { Object.assign(a, {
 for (const e of document.querySelectorAll('[data-preco]')) e.textContent = SITE.preco;
 for (const e of document.querySelectorAll('[data-cara]')) e.textContent = SITE.cara;
 if (SITE.vendedor) for (const e of document.querySelectorAll('[data-vendedor]')) Object.assign(e, { hidden: false, textContent: SITE.vendedor });
+import './toque.js';
