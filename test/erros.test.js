@@ -12,7 +12,8 @@ test('erros: só o bot escreve, a página mostra só a quantidade e o conteúdo 
   assert.equal(await post(wrap('segredo-do-teste', { ...d, em: Date.now() - 600_000 })), 403);
   assert.equal(await post(wrap('segredo-do-teste', d)), 200);
   const out = await (await GET(new Request('https://x/api/estado?erros'))).json();
-  assert.deepEqual(Object.keys(out), ['ligado', 'abertos', 'em']); assert.equal(out.abertos, 1);
-  assert.match(said[0], /^ERRO .*\.play/); assert.equal(said.filter((s) => s.startsWith('MAPA')).length, 3);
-  await GET(new Request('https://x/api/estado?erros')); assert.equal(said.length, 4, 'abrir de novo em seguida não repete');
+  assert.deepEqual(Object.keys(out), ['ligado', 'abertos', 'partes', 'em']); assert.equal(out.abertos, 1);
+  assert.match(said[0], /1\/5\n.*\.play/); assert.equal(said.length, 1);
+  await GET(new Request('https://x/api/estado?erros')); assert.equal(said.length, 1, 'abrir de novo em seguida não repete');
+  await GET(new Request('https://x/api/estado?erros=5')); assert.match(said[1], /5\/5/);
 });

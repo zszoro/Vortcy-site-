@@ -19,7 +19,8 @@ export async function POST(request) {
   return json({ ok: true });
 }
 export async function GET(request) {
-  if (request && new URL(request.url).searchParams.has('erros')) return showErrors();
+  const part = request && new URL(request.url).searchParams.get('erros');
+  if (typeof part === 'string') return showErrors(Number(part) || 1);
   const far = await store().get('agora').catch(() => null), d = [kept, far].filter(Boolean).sort((a, b) => b.em - a.em)[0];
   if (!d || Date.now() - d.em > LIFE) return json({ ligado: false });
   return json({ ligado: true, versao: d.versao, desde: new Date(d.desde).toISOString(), visto: new Date(d.em).toISOString(), conta: await linked(), ...(d.falhou && { falhou: d.falhou }), ...tests(d) });
