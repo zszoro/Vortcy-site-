@@ -30,7 +30,7 @@ button,input{font:inherit;color:inherit}
 .marca{font:400 38px/1 "Pirata One",serif;color:#fff;text-decoration:none}
 
 /* Palco */
-.palco{--a:clamp(340px,calc(100svh - 300px),800px);--l:min(calc(var(--a)*1.5),74vw);position:relative;height:var(--a);overflow:hidden;background:var(--roxo)}
+.palco{--a:clamp(340px,calc(100svh - 356px),800px);--l:min(calc(var(--a)*1.5),74vw);position:relative;height:var(--a);overflow:hidden;background:var(--roxo)}
 .palco>canvas{position:absolute;pointer-events:none}
 .cena{inset:0;width:100%;height:100%}
 .topo{position:absolute;inset:0 0 auto;display:flex;align-items:center;justify-content:space-between;padding:18px var(--lado)}
@@ -178,7 +178,7 @@ textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:0;bord
 
 
 @media(max-width:820px){
-  .palco{--a:clamp(300px,calc(100svh - 262px),720px);--l:min(118vw,calc(var(--a)*1.02))}.chefe{right:auto;left:50%;margin-left:calc(var(--l)*-.5)}
+  .palco{--a:clamp(270px,calc(100svh - 318px),720px);--l:min(118vw,calc(var(--a)*1.02))}.chefe{right:auto;left:50%;margin-left:calc(var(--l)*-.5)}
   .topo{padding-block:12px}.nomao{top:74px;bottom:auto;width:calc(100vw - 2*var(--lado) + 16px);height:calc(var(--a) - 84px - var(--l)*.585)}
   .pedido .botao{width:100%}.cupom{grid-template-columns:minmax(0,1fr)}.cupom img{order:1;justify-self:center}.caixa .chefe{right:auto}
   .linha{flex-wrap:wrap}.campo{flex:1 1 calc(100% - 70px)}.linha .botao{flex:1 1 100%;order:3}
@@ -237,3 +237,6 @@ textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:0;bord
 .foraDoApp{display:grid;gap:12px;padding:18px;background:#fff;color:var(--tinta);border-radius:3px;font-size:17px;line-height:1.4;text-align:left}.foraDoApp p{font-size:17px;font-weight:500;text-align:left;max-width:none}.foraDoApp .botao{white-space:normal;width:100%}.foraDoApp a{min-height:44px;display:flex;align-items:center;justify-content:center;color:inherit;font-weight:600;text-underline-offset:4px}
 @media(max-width:820px){.diz{display:grid;gap:12px;padding-top:12px}.diz h1{max-width:none;font-size:clamp(25px,7.2vw,34px)}.diz>div{max-width:none}}
 a[href^="tel:"]{white-space:nowrap}
+.botao.compra:not(.claro){background:var(--roxo)}.botao.compra:not(.claro):hover{background:var(--tinta)}.oferta .botao{min-width:min(100%,310px)}
+.dupla{display:flex;flex-wrap:wrap;gap:12px;margin-top:18px}.dupla .botao{margin-top:0}
+@media(max-width:820px){.dupla{display:grid}}
