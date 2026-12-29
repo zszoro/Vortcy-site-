@@ -236,3 +236,4 @@ textarea{display:block;width:100%;margin-top:8px;padding:12px 14px;border:0;bord
 .comando .chama{font:800 clamp(18px,1.8vw,23px)/1.25 Franklin,Arial,sans-serif;letter-spacing:-.01em;text-transform:none}
 .foraDoApp{display:grid;gap:12px;padding:18px;background:#fff;color:var(--tinta);border-radius:3px;font-size:17px;line-height:1.4;text-align:left}.foraDoApp p{font-size:17px;font-weight:500;text-align:left;max-width:none}.foraDoApp .botao{white-space:normal;width:100%}.foraDoApp a{min-height:44px;display:flex;align-items:center;justify-content:center;color:inherit;font-weight:600;text-underline-offset:4px}
 @media(max-width:820px){.diz{display:grid;gap:12px;padding-top:12px}.diz h1{max-width:none;font-size:clamp(25px,7.2vw,34px)}.diz>div{max-width:none}}
+a[href^="tel:"]{white-space:nowrap}

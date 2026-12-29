@@ -16,6 +16,11 @@
       "permanent": false
     },
     {
+      "source": "/discord",
+      "destination": "https://discord.gg/m3Zx5hAkV",
+      "permanent": false
+    },
+    {
       "source": "/testar",
       "destination": "https://discord.com/api/oauth2/authorize?client_id=1585752587347562559&scope=bot+applications.commands&permissions=1409021242551",
       "permanent": false
