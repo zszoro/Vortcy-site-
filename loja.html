@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Loja</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="description" content="Veja os produtos, pague e receba aqui mesmo.">
+<meta property="og:title" content="Loja no Vortcy">
+<meta property="og:description" content="Veja os produtos, pague e receba aqui mesmo.">
+<meta name="robots" content="noindex">
+<meta name="referrer" content="strict-origin">
+<meta name="theme-color" content="#12061f">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="preload" href="/fontes/Anton.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body class="lojaweb">
+<header class="fachada">
+  <div class="dono"><img id="icone" alt="" width="72" height="72" hidden><h1 id="nome">Abrindo a loja</h1></div>
+  <p id="formas" hidden></p>
+  <div class="cliente"><button type="button" class="botao" id="entrar" hidden>Entrar com o Discord</button>
+    <span class="quem" id="quem" hidden><img id="foto" alt="" width="36" height="36"><b id="eu"></b></span>
+    <button type="button" class="trocar" id="abrePedidos" hidden>Meus pedidos</button><button type="button" class="trocar" id="sair" hidden>Sair</button></div>
+</header>
+<main>
+  <p id="aviso" role="alert" hidden></p>
+  <p id="carregando" role="status">Buscando os produtos.</p>
+  <section id="fechada" hidden><h2 id="fechadaTitulo"></h2><p id="fechadaTexto"></p><p><a class="botao" id="fechadaBotao" hidden></a></p></section>
+  <section id="pedido" tabindex="-1" hidden></section>
+  <section id="pedidos" hidden><h2>Meus pedidos</h2><ul id="lista"></ul><button type="button" class="trocar" data-loja>Voltar para a loja</button></section>
+  <section id="vitrine" hidden>
+    <label class="busca" id="busca" hidden><span class="fora">Procurar produto</span><input id="procura" type="search" placeholder="Procurar produto" autocomplete="off"></label>
+    <div id="grupos"></div>
+    <p id="nada" hidden>Nenhum produto com esse nome.</p>
+  </section>
+</main>
+<footer><p>Quem vende é <b id="vendedor">o servidor</b>. Dúvida sobre produto, entrega ou devolução é com a equipe dele<span id="porta"></span>.</p><p>A página é feita com o <a href="/">Vortcy</a>, que não recebe o dinheiro. Viu algo proibido ou golpe? <a id="denuncia" href="mailto:zszoro818@gmail.com">Denuncie esta loja</a>.</p><nav aria-label="Documentos"><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
+<noscript><p>Ative o JavaScript para ver a loja.</p></noscript>
+<script type="module" src="/loja.js"></script>
+</body>
+</html>

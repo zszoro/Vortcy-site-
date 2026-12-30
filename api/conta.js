@@ -3,7 +3,7 @@
 import { getCache } from '@vercel/functions';
 import { unwrap, wrap } from './_caixa.js';
 import { APP, cached, discord, json, token } from './_discord.js';
-import { answerOf, askBot } from './_linha.js';
+import { answerOf, askBot, orderNews, shelf, SHOP, sold } from './_linha.js';
 
 const DAY = 86_400_000, LIFE = 30 * DAY, COOKIE = '__Host-vortcy', BACK = 'https://vortcy.tech/conta';
 const app = new Map(), tries = new Map(), used = () => getCache({ namespace: 'vortcy-entradas' });
@@ -47,6 +47,12 @@ export async function GET(request) {
   if (!token()) return json({ eu: null, discord: false });
   const me = session(request), q = new URL(request.url).searchParams;
   if (q.has('resposta')) return me ? json(await answerOf(q.get('resposta'), me.u)) : json({ erro: 'Entre de novo.', sair: true }, 401);
+  if (q.has('pedido')) return me ? json(await orderNews(q.get('pedido'), me.u)) : json({ erro: 'Entre de novo.', sair: true }, 401);
+  if (q.has('loja')) {
+    if (!pace(`v:${request.headers.get('x-real-ip') ?? ''}`, 40, 60_000)) return json({ erro: 'Muitas visitas seguidas. Espere um minuto.' }, 429);
+    const [loja, discord] = await Promise.all([shelf(q.get('loja')).catch((e) => { console.error('Vitrine:', e.message); return { erro: 'Não consegui abrir a loja agora. Tente de novo em um minuto.' }; }), door()]);
+    return json({ eu: me && who(me), discord, app: APP, volta: BACK, loja }, loja.fora ? 404 : 200);
+  }
   return json({ eu: me && who(me), discord: await door(), app: APP, volta: BACK });
 }
 
@@ -55,6 +61,8 @@ const ACTS = {
   cara: (b) => ({ g: b.g, ...(b.normal === true ? { normal: true } : { nome: text(b.nome, 40), bio: text(b.bio, 220), foto: b.foto, capa: b.capa }) }),
   ia: (b) => ({ g: b.g, texto: text(b.texto, 1500), botao: b.botao === undefined ? undefined : String(b.botao).slice(0, 80), ...(b.desfazer === true && { desfazer: true }) }),
 };
+const STEPS = ['meus', 'comprar', 'ver', 'pagar', 'desistir'];
+ACTS.loja = (b) => ({ loja: SHOP.test(b.loja ?? '') ? b.loja : '', passo: STEPS.includes(b.passo) ? b.passo : '', produto: text(b.produto, 20), qtd: Number(b.qtd) || 1, pedido: text(b.pedido, 20), forma: text(b.forma, 40), moeda: text(b.moeda, 20) });
 const text = (x, most) => (x === undefined ? undefined : String(x).slice(0, most));
 const picture = (x) => x === undefined || x === null || (typeof x === 'string' && x.length <= 600_000 && x.startsWith('data:image/'));
 export async function POST(request) {
@@ -75,5 +83,5 @@ export async function POST(request) {
   if (!Object.hasOwn(ACTS, b?.acao ?? '')) return json({ erro: 'fora' }, 400);
   if (!picture(b.foto) || !picture(b.capa)) return json({ erro: 'A imagem ficou grande demais. Escolha outra.' }, 400);
   if (!pace(`p:${me.u}`, 30, 60_000)) return json({ erro: 'Muitos pedidos seguidos. Espere um minuto.' }, 429);
-  try { return json(await askBot(me.u, { ...ACTS[b.acao](b), acao: b.acao })); } catch (e) { console.error('Conta:', e.message); return json({ erro: 'Não consegui falar com o bot agora. Tente de novo em um minuto.' }, 502); }
+  try { const d = await askBot(me.u, { ...ACTS[b.acao](b), acao: b.acao }); if (b.acao === 'loja' && ['comprar', 'desistir'].includes(b.passo) && SHOP.test(b.loja ?? '')) await sold(b.loja); return json(d); } catch (e) { console.error('Conta:', e.message); return json({ erro: 'Não consegui falar com o bot agora. Tente de novo em um minuto.' }, 502); }
 }

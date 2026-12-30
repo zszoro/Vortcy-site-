@@ -70,3 +70,28 @@ test('linha: só o bot escreve', async () => {
   assert.equal((await bad(wrap(S, { tipo: 'sino', canal: '1', mensagem: '2', em: Date.now() - 300_000 }))).s, 403);
   assert.equal((await bad(null)).s, 403);
 });
+
+test('loja: a vitrine abre sem entrar, nome que não existe não chama o bot e o pedido é só de quem comprou', async () => {
+  const { cookie: ana } = await post({ discord: 'token-bom-do-discord' }), { cookie: bia } = await post({ link: pass() });
+  await bot({ tipo: 'sino', canal: '10', mensagem: '20', lojas: ['ze', 'loja-do-ze', '../x'] });
+  state.reply = (ask) => (ask.passo === 'vitrine' ? { nome: 'Zé', grupos: [] } : { pedido: { id: 'v0123456789', eco: ask } });
+  let rings = state.rings.length;
+  const v = await get('?loja=loja-do-ze');
+  assert.deepEqual([v.s, v.eu, v.loja.nome, state.ask.u, state.ask.passo], [200, null, 'Zé', '0'.repeat(18), 'vitrine']);
+  await get('?loja=loja-do-ze'); assert.equal(state.rings.length, rings + 1); // a segunda visita não toca o sino
+  for (const x of ['nao-tem', '../x', '', 'LOJA']) assert.equal((await get(`?loja=${encodeURIComponent(x)}`)).s, 404, x);
+  assert.equal(state.rings.length, rings + 1);
+  assert.equal((await post({ acao: 'loja', loja: 'loja-do-ze', passo: 'comprar', produto: 'p1', qtd: 1 })).s, 401);
+  const d = await post({ acao: 'loja', loja: 'loja-do-ze', passo: 'comprar', produto: 'p1', qtd: '2', u: V, g: '9' }, { cookie: ana }), e = d.pedido.eco;
+  assert.deepEqual([e.u, e.loja, e.passo, e.produto, e.qtd, e.g], [U, 'loja-do-ze', 'comprar', 'p1', 2, undefined]);
+  rings = state.rings.length; await get('?loja=loja-do-ze'); assert.equal(state.rings.length, rings + 1); // vendeu: o estoque é buscado de novo
+  assert.equal((await post({ acao: 'loja', loja: 'loja-do-ze', passo: 'vitrine' }, { cookie: ana })).pedido.eco.passo, ''); // passo fora da lista não passa
+  // O aviso do bot chega sem sino, e só a conta certa lê.
+  assert.equal((await bot({ tipo: 'pedido', pedido: 'v0123456789', u: U, dados: { pedido: { estado: 'entregue' } } })).ok, true);
+  rings = state.rings.length;
+  assert.equal((await get('?pedido=v0123456789', ana)).pedido.estado, 'entregue');
+  assert.equal((await get('?pedido=v0123456789', bia)).nada, true);
+  assert.equal((await get('?pedido=v0123456789')).s, 401);
+  assert.equal(state.rings.length, rings);
+  assert.equal((await bot({ tipo: 'pedido', pedido: '../a', u: U, dados: {} })).s, 403);
+});
