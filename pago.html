@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Volte ao Discord</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#12061f">
+<link rel="icon" href="/img/icone.png" type="image/png">
+<link rel="stylesheet" href="/estilo.css">
+</head>
+<body>
+<main class="papelada">
+<a class="marca" href="/">Vortcy</a>
+<h1 id="titulo">Pronto. Volte ao Discord</h1>
+<p id="texto">Quando a empresa confirmar o pagamento, a entrega chega no seu privado e em /compras, no servidor da loja. Em geral leva até 1 minuto. Se o pagamento entrar em análise, pode levar mais.</p>
+<p>Pode fechar esta página. Não pague de novo: o bot confere sozinho.</p>
+<p>Dúvida sobre o produto? Fale com a equipe da loja onde você comprou.</p>
+</main>
+<script>
+if (location.search.includes('nao')) {
+  document.title = 'Pagamento não concluído';
+  titulo.textContent = 'O pagamento não foi concluído';
+  texto.textContent = 'Nada foi entregue ainda. Volte ao Discord e toque em Pagar outra vez, ou espere o pedido vencer e escolha outra forma.';
+  texto.nextElementSibling.textContent = 'Já pagou e caiu aqui? Espere 1 minuto e olhe em /compras antes de pagar de novo.';
+}
+</script>
+</body>
+</html>

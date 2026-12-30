@@ -29,6 +29,7 @@
   "rewrites": [
     { "source": "/assinar", "destination": "/assinar.html" },
     { "source": "/conta", "destination": "/conta.html" },
+    { "source": "/pago", "destination": "/pago.html" },
     { "source": "/avisos", "destination": "/avisos.html" },
     { "source": "/termos", "destination": "/termos.html" },
     { "source": "/privacidade", "destination": "/privacidade.html" }

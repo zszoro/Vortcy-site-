@@ -14,14 +14,14 @@
 <main class="papelada">
 <a class="marca" href="/">Vortcy</a>
 <h1>Privacidade</h1>
-<p>Vale a partir de 29 de dezembro de 2026. Aqui está o que o Vortcy usa, para que usa e como você pede para apagar.</p>
+<p>Vale a partir de 30 de dezembro de 2026. Aqui está o que o Vortcy usa, para que usa e como você pede para apagar.</p>
 
 <h2>O que o bot guarda</h2>
 <ul>
 <li><b>Do servidor:</b> nome, código, canais, cargos e as configurações que a equipe escolheu.</li>
 <li><b>De quem usa:</b> o código da conta do Discord, para saber quem comprou, abriu ticket, pediu um corte ou reagiu no feed.</li>
 <li><b>Dos comandos com ponto:</b> em cada servidor, os seus pontos de nível e reputação, o texto do perfil, o par do casamento, o aviso de ausência, os lembretes, os sorteios em que você entrou e as advertências que a equipe deu. Para o nível, contamos que você escreveu, e não guardamos a mensagem.</li>
-<li><b>Da loja:</b> produtos, estoque, pedidos e a chave de acesso do Mercado Pago do dono da loja. O estoque e a chave ficam cifrados.</li>
+<li><b>Da loja:</b> produtos, estoque, pedidos e as chaves de acesso das empresas de pagamento e as contas que o dono da loja cadastrou. O estoque e as chaves ficam cifrados. Dados de cartão nunca passam por nós: você digita na página da empresa de pagamento.</li>
 <li><b>Da assinatura:</b> a key, o valor, a data, o número do pagamento e quem ativou em qual servidor. Não recebemos dados de cartão nem senha do banco.</li>
 </ul>
 
@@ -38,7 +38,8 @@
 <ul>
 <li><b>Discord</b>, onde o bot funciona.</li>
 <li><b>Groq</b>, que processa os pedidos de IA. No chat com IA do Discord, vão a mensagem de quem marcou o bot, as últimas da mesma conversa e o nome dela no servidor. Mensagem de quem não marca o bot não entra nesse chat. No nosso servidor oficial, o canal pergunte-pra-ia responde sem marcar: lá, toda pergunta vai para a Groq, sem o seu nome.</li>
-<li><b>Mercado Pago</b>, que gera e confirma o Pix.</li>
+<li><b>Mercado Pago</b>, que gera e confirma o Pix da assinatura.</li>
+<li><b>Mercado Pago, Stripe, PayPal, Woovi, PushinPay, AbacatePay ou NOWPayments</b>, quando você compra em uma loja que usa o bot. Vai só para a empresa que você escolheu: o número do pedido, o nome do produto e o valor. No Mercado Pago, vai também um e-mail de preenchimento criado pelo bot. O que você digita na página da empresa fica com ela.</li>
 <li><b>Wikipédia, Wikcionário, BrasilAPI, Frankfurter, Mojang e Roblox</b>, quando você usa um comando de consulta. Vai só o que você pesquisou, sem o seu nome. A tradução vai para a Groq.</li>
 <li><b>Hostinger</b> e <b>Vercel</b>, onde ficam o bot, este site e o feed.</li>
 </ul>
