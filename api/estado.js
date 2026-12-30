@@ -6,7 +6,7 @@ import { keepErrors, showErrors } from './_erros.js';
 import { linked } from './_linha.js';
 
 // Conferência de música e emojis que o bot faz ao ligar: só palavras curtas e números.
-const tests = (d) => ({ ...(d.musica && typeof d.musica === 'object' && { musica: Object.fromEntries(['nome', 'audius', 'som', 'perfil', 'paineis', 'papo', 'ponto', 'guia', 'oficial'].filter((k) => d.musica[k] !== undefined).map((k) => [k, (typeof d.musica[k] === 'object' ? JSON.stringify(d.musica[k]) : String(d.musica[k])).slice(0, ['papo', 'guia'].includes(k) ? 1100 : k === 'ponto' ? 700 : 140)])) }), ...(Number.isInteger(d.emojis) && { emojis: d.emojis }) });
+const tests = (d) => ({ ...(d.musica && typeof d.musica === 'object' && { musica: Object.fromEntries(['nome', 'audius', 'som', 'perfil', 'paineis', 'papo', 'ponto', 'guia', 'oficial', 'ia'].filter((k) => d.musica[k] !== undefined).map((k) => [k, (typeof d.musica[k] === 'object' ? JSON.stringify(d.musica[k]) : String(d.musica[k])).slice(0, ['papo', 'guia', 'ia'].includes(k) ? 1100 : k === 'ponto' ? 700 : 140)])) }), ...(Number.isInteger(d.emojis) && { emojis: d.emojis }) });
 const store = () => getCache({ namespace: 'vortcy-estado' }), LIFE = 25 * 60_000;
 let kept = null;
 export async function POST(request) {
