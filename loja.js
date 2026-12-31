@@ -54,7 +54,7 @@ const comLinks = (t) => t.split(/(https?:\/\/[^\s<>"']+)/).map((x, n) => (n % 2 
 
 // ---------- entrada ----------
 function pessoa() {
-  $('quem').hidden = $('sair').hidden = $('abrePedidos').hidden = !eu; $('entrar').hidden = Boolean(eu) || !base?.discord || !loja || Boolean(loja.fechada);
+  $('quem').hidden = $('sair').hidden = $('abrePedidos').hidden = !eu; $('entrar').hidden = Boolean(eu) || !base?.discord || !loja?.grupos?.length;
   if (eu) { $('foto').src = eu.foto; $('eu').textContent = eu.nome; }
 }
 function entra(produto) {
