@@ -5,36 +5,46 @@
 <title>Loja</title>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="description" content="Veja os produtos, pague e receba aqui mesmo.">
-<meta property="og:title" content="Loja no Vortcy">
+<meta property="og:title" content="Loja">
 <meta property="og:description" content="Veja os produtos, pague e receba aqui mesmo.">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="strict-origin">
-<meta name="theme-color" content="#12061f">
-<link rel="icon" href="/img/icone.png" type="image/png">
-<link rel="preload" href="/fontes/Anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="/estilo.css">
+<meta name="theme-color" content="#0b0712">
+<link rel="icon" id="aba" href="data:,">
+<link rel="stylesheet" href="/loja.css">
+<style id="cssLoja"></style>
 </head>
-<body class="lojaweb">
-<header class="fachada">
-  <div class="dono"><img id="icone" alt="" width="72" height="72" hidden><h1 id="nome">Abrindo a loja</h1></div>
-  <p id="formas" hidden></p>
-  <div class="cliente"><button type="button" class="botao" id="entrar" hidden>Entrar com o Discord</button>
-    <span class="quem" id="quem" hidden><img id="foto" alt="" width="36" height="36"><b id="eu"></b></span>
-    <button type="button" class="trocar" id="abrePedidos" hidden>Meus pedidos</button><button type="button" class="trocar" id="sair" hidden>Sair</button></div>
+<body class="abrindo">
+<canvas id="fundo" aria-hidden="true" hidden></canvas>
+<div id="fundoLivre" aria-hidden="true"></div>
+<header class="barra">
+  <a class="barra-nome" id="inicio" href="#"><img id="icone" alt="" width="40" height="40" hidden><span id="nome"></span></a>
+  <div class="barra-conta"><button type="button" class="leve" id="abrePedidos" hidden>Meus pedidos</button><button type="button" class="comprar pequeno" id="entrar" hidden>Entrar</button><span id="quem" hidden><img id="foto" alt="" width="36" height="36"><button type="button" class="leve" id="sair">Sair</button></span></div>
 </header>
-<main>
+<div id="loja" hidden>
+  <div id="em-topo"></div>
+  <section class="capa" id="capa">
+    <div class="capa-fundo" id="capaFundo" aria-hidden="true"></div>
+    <div class="capa-texto"><h1 class="capa-titulo" id="capaTitulo"></h1><p class="capa-frase" id="capaFrase"></p><a class="comprar capa-botao" id="capaBotao" href="#produtos">Ver produtos</a></div>
+    <div class="capa-objeto" id="capaObjeto" aria-hidden="true"></div>
+  </section>
+  <div id="em-antes"></div>
+</div>
+<main id="produtos">
   <p id="aviso" role="alert" hidden></p>
-  <p id="carregando" role="status">Buscando os produtos.</p>
-  <section id="fechada" hidden><h2 id="fechadaTitulo"></h2><p id="fechadaTexto"></p><p><a class="botao" id="fechadaBotao" hidden></a></p></section>
-  <section id="pedido" tabindex="-1" hidden></section>
-  <section id="pedidos" hidden><h2>Meus pedidos</h2><ul id="lista"></ul><button type="button" class="trocar" data-loja>Voltar para a loja</button></section>
+  <p id="carregando" role="status">Abrindo a loja</p>
+  <section id="fechada" hidden><h2 id="fechadaTitulo"></h2><p id="fechadaTexto"></p><a class="comprar" id="fechadaBotao" hidden></a></section>
+  <section class="pagar" id="pedido" tabindex="-1" hidden></section>
+  <section id="pedidos" hidden><h2>Meus pedidos</h2><ul id="lista"></ul><button type="button" class="leve" data-loja>Voltar para a loja</button></section>
   <section id="vitrine" hidden>
     <label class="busca" id="busca" hidden><span class="fora">Procurar produto</span><input id="procura" type="search" placeholder="Procurar produto" autocomplete="off"></label>
     <div id="grupos"></div>
     <p id="nada" hidden>Nenhum produto com esse nome.</p>
   </section>
 </main>
-<footer><p>Quem vende é <b id="vendedor">o servidor</b>. Dúvida sobre produto, entrega ou devolução é com a equipe dele<span id="porta"></span>.</p><p>A página é feita com o <a href="/">Vortcy</a>, que não recebe o dinheiro. Viu algo proibido ou golpe? <a id="denuncia" href="mailto:zszoro818@gmail.com">Denuncie esta loja</a>.</p><nav aria-label="Documentos"><a href="/termos">Termos de uso</a><a href="/privacidade">Privacidade</a></nav></footer>
+<div id="em-depois"></div>
+<footer class="rodape" id="rodape" hidden><p>Vendido por <b id="vendedor"></b>. Dúvida sobre produto, entrega ou devolução é com a equipe da loja<span id="porta"></span>.</p><nav aria-label="Documentos"><a href="/termos">Termos</a><a href="/privacidade">Privacidade</a><a id="denuncia" href="mailto:zszoro818@gmail.com">Denunciar</a></nav></footer>
+<div id="editor" hidden></div>
 <noscript><p>Ative o JavaScript para ver a loja.</p></noscript>
 <script type="module" src="/loja.js"></script>
 </body>

@@ -26,6 +26,7 @@ export async function fromBot(raw) {
   }
   // Pedido de loja que mudou sozinho: a página que está aberta pega daqui, sem tocar o sino.
   if (d.tipo === 'pedido' && ORDER.test(d.pedido ?? '')) { await store().set(`o:${d.pedido}`, wrap(token(), { u: d.u, dados: d.dados }), { ttl: 3600 }); return { ok: true }; }
+  if (d.tipo === 'vitrine' && SHOP.test(d.loja ?? '')) { await sold(d.loja); return { ok: true }; }
   if (!ID.test(d.id ?? '')) return null;
   if (d.tipo === 'pegar') { const caixa = await get(`p:${d.id}`); if (caixa) await drop(`p:${d.id}`); return { caixa: caixa ?? null }; }
   if (d.tipo === 'resposta') { await put(`r:${d.id}`, wrap(token(), { u: d.u, dados: d.dados }), 10 * 60); return { ok: true }; }
@@ -42,7 +43,7 @@ export async function shelf(name) {
   if (d.grupos) { await store().set(`v:${name}`, { em: Date.now(), dados: d }, { ttl: 3600 }); return d; }
   return old?.dados ?? (d.espera ? { erro: 'A loja demorou para responder. Tente de novo.' } : d);
 }
-export const sold = (name) => store().delete(`v:${name}`).catch(() => {}); // vendeu: a próxima visita já vê o estoque novo
+export const sold = (name) => store().delete(`v:${name}`).catch(() => {}); // vendeu ou mudou o visual: a próxima visita já vê o novo
 export async function orderNews(id, user) {
   const d = ORDER.test(id ?? '') ? await store().get(`o:${id}`).catch(() => null) : null, x = d && unwrap(token(), d);
   return x?.u === user ? x.dados : { nada: true };

@@ -61,8 +61,8 @@ const ACTS = {
   cara: (b) => ({ g: b.g, ...(b.normal === true ? { normal: true } : { nome: text(b.nome, 40), bio: text(b.bio, 220), foto: b.foto, capa: b.capa }) }),
   ia: (b) => ({ g: b.g, texto: text(b.texto, 1500), botao: b.botao === undefined ? undefined : String(b.botao).slice(0, 80), ...(b.desfazer === true && { desfazer: true }) }),
 };
-const STEPS = ['meus', 'comprar', 'ver', 'pagar', 'desistir'];
-ACTS.loja = (b) => ({ loja: SHOP.test(b.loja ?? '') ? b.loja : '', passo: STEPS.includes(b.passo) ? b.passo : '', produto: text(b.produto, 20), qtd: Number(b.qtd) || 1, pedido: text(b.pedido, 20), forma: text(b.forma, 40), moeda: text(b.moeda, 20) });
+const STEPS = ['meus', 'comprar', 'ver', 'pagar', 'desistir', 'gerar', 'conversar', 'voltar'];
+ACTS.loja = (b) => ({ loja: SHOP.test(b.loja ?? '') ? b.loja : '', passo: STEPS.includes(b.passo) ? b.passo : '', produto: text(b.produto, 20), qtd: Number(b.qtd) || 1, pedido: text(b.pedido, 20), forma: text(b.forma, 40), moeda: text(b.moeda, 20), texto: text(b.texto, 1200) });
 const text = (x, most) => (x === undefined ? undefined : String(x).slice(0, most));
 const picture = (x) => x === undefined || x === null || (typeof x === 'string' && x.length <= 600_000 && x.startsWith('data:image/'));
 export async function POST(request) {

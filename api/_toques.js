@@ -2,7 +2,7 @@
 // A memória do Vercel é passageira: a cada 10 minutos o bot leva a contagem e guarda (src/numeros.js do bot).
 import { getCache } from '@vercel/functions';
 
-export const WHAT = ['visita', 'montar', 'testar', 'seguiu', 'comprar'], FROM = ['tiktok', 'meta', 'outro'];
+export const WHAT = ['visita', 'montar', 'testar', 'seguiu', 'comprar'], FROM = ['tiktok', 'meta', 'outro', 'loja'];
 const store = () => getCache({ namespace: 'vortcy-toques' }), here = new Map(), DAY = 86_400_000;
 export const dayOf = (t = Date.now()) => new Date(t).toLocaleDateString('en-CA', { timeZone: 'America/Sao_Paulo' });
 let turn = Promise.resolve();

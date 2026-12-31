@@ -93,5 +93,8 @@ test('loja: a vitrine abre sem entrar, nome que não existe não chama o bot e o
   assert.equal((await get('?pedido=v0123456789', bia)).nada, true);
   assert.equal((await get('?pedido=v0123456789')).s, 401);
   assert.equal(state.rings.length, rings);
+  // O visual mudou: a vitrine guardada sai, e o pedido à IA vai com a conta certa.
+  rings = state.rings.length; await get('?loja=loja-do-ze'); await bot({ tipo: 'vitrine', loja: 'loja-do-ze' }); await get('?loja=loja-do-ze'); assert.equal(state.rings.length, rings + 1);
+  const c = (await post({ acao: 'loja', loja: 'loja-do-ze', passo: 'conversar', texto: 'x'.repeat(5000), u: V }, { cookie: ana })).pedido.eco; assert.deepEqual([c.u, c.passo, c.texto.length], [U, 'conversar', 1200]);
   assert.equal((await bot({ tipo: 'pedido', pedido: '../a', u: U, dados: {} })).s, 403);
 });

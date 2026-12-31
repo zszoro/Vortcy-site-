@@ -42,7 +42,7 @@ $('comDiscord').onclick = () => {
 };
 $('sair').onclick = async () => { await vai(API, { sair: true }).catch(() => {}); fora(); };
 // Quem entrou por uma loja volta para ela.
-const LOJA = /^\/loja\/[a-z0-9-]{3,30}(?:\?p=\w{1,20})?$/;
+const LOJA = /^\/loja\/[a-z0-9-]{3,30}(?:\?(?:p=\w{1,20}|editar=1))?$/;
 function voltaLoja() { let x = null; try { x = sessionStorage.getItem('vortcy-loja'); sessionStorage.removeItem('vortcy-loja'); } catch { /* aba sem memória */ } if (!LOJA.test(x ?? '')) return false; location.replace(x); return true; }
 async function entra(corpo) { const d = await vai(API, corpo); eu = d.eu; if (!voltaLoja()) await dentro(); }
 async function dentro() {
