@@ -6,7 +6,7 @@ import { keepErrors, showErrors } from './_erros.js';
 import { linked } from './_linha.js';
 
 // Conferência de música e emojis que o bot faz ao ligar: só palavras curtas e números.
-const tests = (d) => ({ ...(d.musica && typeof d.musica === 'object' && { musica: Object.fromEntries(['nome', 'audius', 'som', 'perfil', 'paineis', 'papo', 'pag', 'ponto', 'guia', 'oficial', 'novidades', 'ia', 'site'].filter((k) => d.musica[k] !== undefined).map((k) => [k, (typeof d.musica[k] === 'object' ? JSON.stringify(d.musica[k]) : String(d.musica[k])).slice(0, k === 'site' ? 12_000 : ['papo', 'guia', 'ia', 'site'].includes(k) ? 1100 : k === 'ponto' || k === 'pag' ? 700 : 140)])) }), ...(Number.isInteger(d.emojis) && { emojis: d.emojis }) });
+const tests = (d) => ({ ...(d.musica && typeof d.musica === 'object' && { musica: Object.fromEntries(['nome', 'audius', 'som', 'perfil', 'paineis', 'papo', 'pag', 'ponto', 'guia', 'oficial', 'novidades', 'montagem', 'ia', 'site'].filter((k) => d.musica[k] !== undefined).map((k) => [k, (typeof d.musica[k] === 'object' ? JSON.stringify(d.musica[k]) : String(d.musica[k])).slice(0, k === 'site' ? 12_000 : ['papo', 'guia', 'ia', 'site'].includes(k) ? 1100 : k === 'ponto' || k === 'pag' ? 700 : 140)])) }), ...(Number.isInteger(d.emojis) && { emojis: d.emojis }) });
 const store = () => getCache({ namespace: 'vortcy-estado' }), LIFE = 25 * 60_000;
 let kept = null;
 export async function POST(request) {
